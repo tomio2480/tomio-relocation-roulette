@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>とみおの次の街ルーレット</title>
+    <meta
+      name="description"
+      content="2027 年 2 月 1 日からの，とみおの移住先と勤務地を発表するルーレットです．"
+    />
+    <meta name="theme-color" content="#07142b" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <h1>とみおの次の街ルーレット</h1>
+      <p>2027 年 2 月 1 日からの移住先と勤務地を，ルーレットで発表します．</p>
+    </header>
+    <main>
+      <fieldset id="mode" class="mode">
+        <legend>モード</legend>
+        <label>
+          <input type="radio" name="mode" value="actual" disabled />
+          <span>
+            <strong>実際のとみお</strong>
+            <span id="actual-note" class="note">まだ発表前のため選べません</span>
+          </span>
+        </label>
+        <label>
+          <input type="radio" name="mode" value="random" checked />
+          <span>
+            <strong>ランダム</strong>
+            <span class="note">選んだ市区町村の中から 1 つ出ます</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <section class="stage" aria-labelledby="stage-heading">
+        <h2 id="stage-heading" class="visually-hidden">ルーレット</h2>
+        <div id="screen" class="screen" aria-hidden="true">
+          <p id="screen-title" class="screen-title"></p>
+          <div id="drum" class="drum"></div>
+        </div>
+        <button id="spin" type="button" class="spin">ルーレットを回す</button>
+        <dl id="results" class="results"></dl>
+        <p id="status" class="visually-hidden" role="status"></p>
+      </section>
+
+      <section id="areas" class="areas" aria-labelledby="areas-heading">
+        <h2 id="areas-heading">出す市区町村を選ぶ</h2>
+        <p id="area-count" class="area-count"></p>
+        <fieldset id="area-controls">
+          <legend class="visually-hidden">市区町村の選択</legend>
+          <div class="area-actions">
+            <button id="select-all" type="button">すべて選ぶ</button>
+            <button id="select-none" type="button">すべて外す</button>
+          </div>
+          <div id="area-tree"></div>
+        </fieldset>
+      </section>
+    </main>
+    <footer>
+      <p>
+        市区町村は，北方四島の 6 村を除く 1,741 件です．政令指定都市は市を 1 件とします．
+      </p>
+      <p>
+        出典:
+        <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html"
+          >国土数値情報（行政区域データ）</a
+        >（国土交通省，2026 年 1 月 1 日時点，<a
+          href="https://creativecommons.org/licenses/by/4.0/deed.ja"
+          >CC BY 4.0</a
+        >）を加工して作成
+      </p>
+      <p><a href="https://github.com/tomio2480/tomio-relocation-roulette">ソースコード</a></p>
+    </footer>
+  </body>
+</html>
