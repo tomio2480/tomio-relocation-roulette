@@ -4,12 +4,10 @@ import type { Municipality } from "../core/municipality";
 import { create } from "./dom";
 
 const SPIN_DURATION_MS = 10_000;
-/** 同時に見える行より前後 1 行ずつ多く持ち，端で消えたものから使い回す． */
+/** 流す行をすべては要素にしない．同時に見えるのは一部だけのため，端で消えた行を使い回す． */
 const ROW_COUNT = 7;
-/** 円筒の上で隣り合う行がなす角． */
-const ROW_ANGLE = Math.PI / 7.5;
-/** 画面の高さに対する円筒の半径（%）． */
-const RADIUS = 62;
+const ROW_ANGLE_RAD = Math.PI / 7.5;
+const RADIUS_PERCENT = 62;
 
 interface Row {
   readonly element: HTMLElement;
@@ -17,7 +15,7 @@ interface Row {
   readonly name: HTMLElement;
 }
 
-/** 縦に流れる大画面のルーレット．見た目だけを受け持ち，結果は呼び出し側が文字で伝える． */
+/** 結果をここでは読み上げない．流れる途中の名前まで支援技術へ伝わるためである． */
 export class Drum {
   readonly #root: HTMLElement;
   readonly #lookup: ReadonlyMap<string, Municipality>;
@@ -37,7 +35,6 @@ export class Drum {
     root.replaceChildren(...this.#rows.map((row) => row.element));
   }
 
-  /** 回っている途中なら，すぐに止まる位置まで進める． */
   skip(): void {
     this.#skipRequested = true;
   }
@@ -66,16 +63,15 @@ export class Drum {
     }
   }
 
-  /** offset は中央からの行数で，列の先にあるものほど上に置く． */
-  #place(row: Row, reel: Reel, index: number, offset: number): void {
+  #place(row: Row, reel: Reel, index: number, rowsAboveCenter: number): void {
     const municipality = this.#lookup.get(reel.codes[index] ?? "");
     row.prefecture.textContent = municipality?.prefecture ?? "";
     row.name.textContent = municipality?.name ?? "";
     row.element.classList.toggle("is-pink", index % 2 !== 0);
     row.element.classList.toggle("is-winner", index === reel.stopIndex);
-    const angle = offset * ROW_ANGLE;
+    const angle = rowsAboveCenter * ROW_ANGLE_RAD;
     const depth = Math.max(Math.cos(angle), 0);
-    row.element.style.top = `${50 - Math.sin(angle) * RADIUS}%`;
+    row.element.style.top = `${50 - Math.sin(angle) * RADIUS_PERCENT}%`;
     row.element.style.transform = `translateY(-50%) scale(${0.7 + 0.3 * depth}, ${depth})`;
     row.element.style.opacity = String(depth ** 1.5);
   }

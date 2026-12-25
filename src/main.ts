@@ -11,19 +11,18 @@ import { Drum } from "./ui/drum";
 
 type Mode = "actual" | "random";
 
-/** 1 回の抽選．winner がないものは，選択中の市区町村から選ぶ． */
 interface Round {
   readonly label: string;
   readonly title: string;
-  readonly winner?: string;
+  readonly fixedWinner?: string;
 }
 
 const RANDOM_ROUNDS: readonly Round[] = [{ label: "次の街", title: "NEXT TOWN" }];
 
 function actualRounds(announcement: Announcement): readonly Round[] {
   return [
-    { label: "移住先", title: "NEXT HOME", winner: announcement.home },
-    { label: "勤務地", title: "NEXT WORKPLACE", winner: announcement.workplace },
+    { label: "移住先", title: "NEXT HOME", fixedWinner: announcement.home },
+    { label: "勤務地", title: "NEXT WORKPLACE", fixedWinner: announcement.workplace },
   ];
 }
 
@@ -45,8 +44,7 @@ const drum = new Drum(byId("drum", HTMLElement), lookup);
 
 let mode: Mode = "random";
 let selected: ReadonlySet<string> = new Set(allCodes);
-/** 発表済みの結果．長さが次に回す回を表す． */
-let drawn: readonly string[] = [];
+let drawnCodes: readonly string[] = [];
 let spinning = false;
 
 const tree = new AreaTree(byId("area-tree", HTMLElement), buildAreaTree(records), (node, on) => {
@@ -70,7 +68,7 @@ function select(next: ReadonlySet<string>): void {
 
 function buttonLabel(rounds: readonly Round[]): string {
   if (spinning) return "すぐに止める";
-  const next = rounds[drawn.length];
+  const next = rounds[drawnCodes.length];
   if (next === undefined) return "もう一度回す";
   return mode === "actual" ? `${next.label}のルーレットを回す` : "ルーレットを回す";
 }
@@ -78,7 +76,7 @@ function buttonLabel(rounds: readonly Round[]): string {
 function renderResults(rounds: readonly Round[]): void {
   results.replaceChildren(
     ...rounds.map((round, index) => {
-      const code = drawn[index];
+      const code = drawnCodes[index];
       const row = create("div", code === undefined ? "result" : "result is-drawn");
       const value = create("dd", "", code === undefined ? "？" : fullName(code));
       if (code === undefined) value.ariaLabel = "未定";
@@ -103,9 +101,8 @@ function render(): void {
   renderResults(rounds);
 }
 
-/** 始める前の題字の画面へ戻す． */
-function reset(): void {
-  drawn = [];
+function returnToTitle(): void {
+  drawnCodes = [];
   status.textContent = "";
   showTitle(currentRounds()[0]);
   render();
@@ -117,18 +114,18 @@ function showTitle(round: Round | undefined): void {
 }
 
 async function spin(): Promise<void> {
-  if (drawn.length === currentRounds().length) reset();
-  const round = currentRounds()[drawn.length];
+  if (drawnCodes.length === currentRounds().length) returnToTitle();
+  const round = currentRounds()[drawnCodes.length];
   if (round === undefined) return;
   const pool = mode === "actual" ? allCodes : [...selected];
-  const winner = round.winner ?? pickOne(pool, cryptoRandom);
+  const winner = round.fixedWinner ?? pickOne(pool, cryptoRandom);
   spinning = true;
   status.textContent = "";
   screen.classList.add("is-running");
   render();
   await drum.spin(buildReel(pool, winner, cryptoRandom));
   spinning = false;
-  drawn = [...drawn, winner];
+  drawnCodes = [...drawnCodes, winner];
   status.textContent = `${round.label}は，${fullName(winner)}です．`;
   render();
 }
@@ -146,7 +143,7 @@ byId("select-none", HTMLButtonElement).addEventListener("click", () => {
 modeField.addEventListener("change", (event) => {
   if (!(event.target instanceof HTMLInputElement)) return;
   mode = event.target.value === "actual" ? "actual" : "random";
-  reset();
+  returnToTitle();
 });
 
 if (announcement !== null) {
@@ -159,4 +156,4 @@ if (announcement !== null) {
   byId("actual-note", HTMLElement).textContent = "2/1 からの移住先と勤務地を発表します";
 }
 tree.update(selected);
-reset();
+returnToTitle();

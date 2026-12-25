@@ -4,7 +4,7 @@ import { create } from "./dom";
 
 type OnToggle = (node: AreaNode, on: boolean) => void;
 
-/** 括りごとの ON/OFF と開閉ができる一覧．中の行は，初めて開いたときに作る． */
+/** 中の行を最初からは作らない．1,741 件分の要素を一度に作ることになるためである． */
 export class AreaTree {
   readonly #onToggle: OnToggle;
   readonly #refreshers: ((selected: ReadonlySet<string>) => void)[] = [];

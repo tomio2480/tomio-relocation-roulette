@@ -4,7 +4,6 @@ export interface Municipality {
   readonly name: string;
 }
 
-/** 市区町村データ（municipalities.json）の 1 都道府県分． */
 export interface PrefectureRecord {
   readonly name: string;
   readonly groups: readonly {
@@ -13,7 +12,7 @@ export interface PrefectureRecord {
   }[];
 }
 
-/** 選択パネルの 1 行．codes は配下の全市区町村で，市区町村自身の行は children が空になる． */
+/** 配下の codes を木からその都度集めない．選択が変わるたびに全行で数え直すためである． */
 export interface AreaNode {
   readonly id: string;
   readonly label: string;
@@ -63,7 +62,7 @@ function prefectureNode(record: PrefectureRecord): AreaNode {
   return branch(record.name, record.name, groups);
 }
 
-/** 地方・都道府県・振興局や郡・市区町村の順に括った木を作る．北海道は地方の段を置かない． */
+/** 北海道には地方の段を置かない．都道府県と 1 対 1 になり，開く手間だけが増えるためである． */
 export function buildAreaTree(records: readonly PrefectureRecord[]): AreaNode[] {
   const nodes = new Map(records.map((record) => [record.name, prefectureNode(record)]));
   const take = (name: string): AreaNode => {
