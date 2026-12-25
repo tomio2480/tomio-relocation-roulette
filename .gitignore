@@ -1,0 +1,18 @@
+# 作業用の一時ファイル
+.scratch/
+
+# 依存とビルド成果物
+node_modules/
+dist/
+playwright-report/
+test-results/
+
+# 秘密情報
+.env
+.env.*
+!.env.example
+*service-account*.json
+
+# OS が作るファイル
+.DS_Store
+Thumbs.db
