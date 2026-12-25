@@ -1,0 +1,72 @@
+name: Deploy to GitHub Pages
+
+# ルーレットを GitHub Pages へ公開する．
+# Secret を変えただけでは動かないため，発表するときは手動で実行する．
+# 事前にリポジトリ設定で Pages の公開元を GitHub Actions にしておく．
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions: {}
+
+# build と deploy を 1 つの実行として順に並べ，古いコミットが後から公開されないようにする．
+# グループを ref ごとに分け，main 以外の手動実行が main の待ち行列を乱さないようにする．
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+# 各 job の if で，公開するのは main だけとする．手動実行で別のブランチを選んだときは何もしない．
+jobs:
+  build:
+    name: Build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+
+      # どちらかが空なら，発表モードを選べないページになる．
+      # 値は配信ファイルに入るため，公開してよい時期になってから登録する．
+      - name: Build
+        env:
+          NEXT_HOME: ${{ secrets.NEXT_HOME }}
+          NEXT_WORKPLACE: ${{ secrets.NEXT_WORKPLACE }}
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
