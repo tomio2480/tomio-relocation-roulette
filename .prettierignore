@@ -1,0 +1,10 @@
+# 文書は markdownlint と textlint で検査する．
+*.md
+
+# 整形すると 1 市区町村が数行に広がり，更新時の差分を読めなくなる．
+src/data/municipalities.json
+
+package-lock.json
+dist/
+playwright-report/
+test-results/

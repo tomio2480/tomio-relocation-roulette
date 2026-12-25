@@ -9,8 +9,7 @@ const UINT32_RANGE = 2 ** 32;
 const STOP_INDEX = 60;
 const ROWS_BEYOND_WINNER = 4;
 
-export const cryptoRandom: RandomUint32 = () =>
-  crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+export const cryptoRandom: RandomUint32 = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 
 export function randomInt(limit: number, random: RandomUint32): number {
   if (!Number.isInteger(limit) || limit <= 0) {

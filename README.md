@@ -65,12 +65,17 @@ npm run dev
 発表モードを手元で試すときは，環境変数 `NEXT_HOME` と `NEXT_WORKPLACE` を付けて起動します．
 
 ```bash
+npm run format
+npm run complexity
 npm run typecheck
 npm run lint
 npm test
 npx playwright install chromium
 npm run test:e2e
 ```
+
+`npm run complexity` には [cccc](https://github.com/moznion/cccc) が必要です．
+関数ごとの複雑度が `cccc.toml` の上限を超えると失敗します．
 
 要求と要件は [とみおの次の街ルーレット 要求・要件](docs/spec/requirements.md) にあります．
 
