@@ -25,3 +25,8 @@ updates:
     open-pull-requests-limit: 5
     cooldown:
       default-days: 5
+    groups:
+      # init と analyze は版が揃わないと失敗するため，別々の PR に分けさせない．
+      codeql-action:
+        patterns:
+          - "github/codeql-action/*"
