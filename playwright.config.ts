@@ -37,6 +37,27 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], baseURL: url(HIDDEN_PORT) },
     },
     {
+      name: "share-mobile",
+      testMatch: "share.spec.ts",
+      use: { ...devices["Pixel 7"], baseURL: url(HIDDEN_PORT) },
+    },
+    {
+      name: "share-desktop",
+      testMatch: "share.spec.ts",
+      use: { ...devices["Desktop Chrome"], baseURL: url(HIDDEN_PORT) },
+    },
+    // 同梱の Chromium は使わない．H.264 の符号化が入っていないためである．
+    {
+      name: "video-mobile",
+      testMatch: "video.spec.ts",
+      use: { ...devices["Pixel 7"], channel: "chrome", baseURL: url(HIDDEN_PORT) },
+    },
+    {
+      name: "video-desktop",
+      testMatch: "video.spec.ts",
+      use: { ...devices["Desktop Chrome"], channel: "chrome", baseURL: url(HIDDEN_PORT) },
+    },
+    {
       name: "announced-mobile",
       testMatch: "announced.spec.ts",
       use: { ...devices["Pixel 7"], baseURL: url(ANNOUNCED_PORT) },

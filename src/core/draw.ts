@@ -9,6 +9,7 @@ export interface Reel {
 
 const UINT32_RANGE = 2 ** 32;
 const ROWS_BEYOND_WINNER = 4;
+export const REEL_LENGTH = STOP_INDEX + 1 + ROWS_BEYOND_WINNER;
 
 export const cryptoRandom: RandomUint32 = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 
