@@ -5,16 +5,24 @@ import { buildAreaTree, listMunicipalities } from "./municipality";
 describe("市区町村データ", () => {
   const municipalities = listMunicipalities(records);
 
-  it("北方四島の 6 村を除く全国 1,741 市区町村を持つ", () => {
-    expect(municipalities).toHaveLength(1741);
+  it("北方四島の 6 村を含む全国 1,747 市区町村を持つ", () => {
+    expect(municipalities).toHaveLength(1747);
     expect(new Set(municipalities.map((item) => item.prefecture)).size).toBe(47);
     expect(municipalities.filter((item) => item.name.endsWith("市"))).toHaveLength(792);
     expect(municipalities.filter((item) => item.name.endsWith("区"))).toHaveLength(23);
   });
 
   it("コードと，都道府県名を付けた名前が重ならない", () => {
-    expect(new Set(municipalities.map((item) => item.code)).size).toBe(1741);
-    expect(new Set(municipalities.map((item) => item.prefecture + item.name)).size).toBe(1741);
+    expect(new Set(municipalities.map((item) => item.code)).size).toBe(1747);
+    expect(new Set(municipalities.map((item) => item.prefecture + item.name)).size).toBe(1747);
+  });
+
+  it("郡名を付けるのは，同じ都道府県に同じ名前がある 2 つの泊村だけである", () => {
+    const labelled = municipalities.filter((item) => item.name.includes("（"));
+    expect(labelled.map((item) => [item.code, item.name])).toEqual([
+      ["01403", "泊村（古宇郡）"],
+      ["01696", "泊村（国後郡）"],
+    ]);
   });
 });
 
@@ -39,15 +47,29 @@ describe("buildAreaTree", () => {
       "九州・沖縄",
     ]);
     const codes = tree.flatMap((node) => node.codes);
-    expect(codes).toHaveLength(1741);
-    expect(new Set(codes).size).toBe(1741);
+    expect(codes).toHaveLength(1747);
+    expect(new Set(codes).size).toBe(1747);
   });
 
-  it("北海道は 14 の振興局に分かれ，その下に市町村が並ぶ", () => {
+  it("北海道は 14 の振興局と北方四島に分かれ，その下に市町村が並ぶ", () => {
     const hokkaido = find(tree, "北海道");
-    expect(hokkaido.children).toHaveLength(14);
+    expect(hokkaido.children).toHaveLength(15);
     const kamikawa = find(hokkaido.children, "上川総合振興局");
     expect(find(kamikawa.children, "旭川市").codes).toEqual(["01204"]);
+  });
+
+  it("北方四島は 6 村をまとめた括りで，振興局とは分かれている", () => {
+    const islands = find(find(tree, "北海道").children, "北方四島");
+    expect(islands.children.map((node) => node.label)).toEqual([
+      "色丹村",
+      "泊村（国後郡）",
+      "留夜別村",
+      "留別村",
+      "紗那村",
+      "蘂取村",
+    ]);
+    const nemuro = find(find(tree, "北海道").children, "根室振興局");
+    expect(nemuro.codes.filter((code) => islands.codes.includes(code))).toEqual([]);
   });
 
   it("北海道以外は地方・都道府県・郡などの順に分かれる", () => {

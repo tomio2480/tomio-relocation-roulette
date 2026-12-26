@@ -4,7 +4,7 @@ import { buildReel, cryptoRandom, pickOne } from "./core/draw";
 import type { Municipality } from "./core/municipality";
 import { buildAreaTree, listMunicipalities } from "./core/municipality";
 import { setNode } from "./core/selection";
-import { records } from "./data/records";
+import { officialSites, records } from "./data/records";
 import { AreaTree } from "./ui/area-tree";
 import { byId, create } from "./ui/dom";
 import { Drum } from "./ui/drum";
@@ -36,6 +36,7 @@ const screen = byId("screen", HTMLElement);
 const screenTitle = byId("screen-title", HTMLElement);
 const spinButton = byId("spin", HTMLButtonElement);
 const results = byId("results", HTMLElement);
+const linkNote = byId("link-note", HTMLElement);
 const status = byId("status", HTMLElement);
 const areas = byId("areas", HTMLElement);
 const areaControls = byId("area-controls", HTMLFieldSetElement);
@@ -73,13 +74,24 @@ function buttonLabel(rounds: readonly Round[]): string {
   return mode === "actual" ? `${next.label}のルーレットを回す` : "ルーレットを回す";
 }
 
+/** 同じタブでは開かない．戻ったときに，出した結果と選択が消えるためである． */
+function officialLink(code: string): HTMLElement {
+  const link = create("a", "", fullName(code));
+  link.href = officialSites.get(code) ?? "";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.setAttribute("aria-describedby", linkNote.id);
+  return link;
+}
+
 function renderResults(rounds: readonly Round[]): void {
   results.replaceChildren(
     ...rounds.map((round, index) => {
       const code = drawnCodes[index];
       const row = create("div", code === undefined ? "result" : "result is-drawn");
-      const value = create("dd", "", code === undefined ? "？" : fullName(code));
+      const value = create("dd", "", code === undefined ? "？" : "");
       if (code === undefined) value.ariaLabel = "未定";
+      else value.append(officialLink(code));
       row.append(create("dt", "", round.label), value);
       return row;
     }),
@@ -99,6 +111,7 @@ function render(): void {
   spinButton.disabled = nothingSelected;
   spinButton.textContent = buttonLabel(rounds);
   renderResults(rounds);
+  linkNote.hidden = drawnCodes.length === 0;
 }
 
 function returnToTitle(): void {

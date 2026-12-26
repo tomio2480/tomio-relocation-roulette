@@ -20,6 +20,18 @@ test("移住先，勤務地の順に Secret の値が出る", async ({ page }) =
   expect(violations).toEqual([]);
 });
 
+test("結果の名前から，公式ページを新しいタブで開ける", async ({ page }) => {
+  await expect(page.locator("#results").getByRole("link")).toHaveCount(0);
+  await expect(page.getByText("名前を押すと，公式ページを")).toBeHidden();
+  await page.getByRole("button", { name: "移住先のルーレットを回す" }).click();
+  await page.getByRole("button", { name: "すぐに止める" }).click();
+  const link = page.getByRole("link", { name: "沖縄県与那国町" });
+  await expect(link).toHaveAttribute("href", "https://www.town.yonaguni.okinawa.jp/");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAccessibleDescription(/新しいタブで開きます/);
+  await expect(page.getByText("名前を押すと，公式ページを")).toBeVisible();
+});
+
 test("回す前の画面には答えが出ていない", async ({ page }) => {
   await expect(page.locator("main")).not.toContainText("与那国町");
   await expect(page.locator("main")).not.toContainText("小笠原村");
