@@ -2,7 +2,7 @@ import { VIDEO_HEIGHT, VIDEO_WIDTH } from "./reel-painter";
 
 export const FRAME_RATE = 30;
 export const VIDEO_TYPE = "video/mp4";
-/** High プロファイル，レベル 4.0．3.1 では，1 コマの大きさが上限を超える． */
+/** High プロファイル，レベル 4.0．1280 x 720 の毎秒 30 コマに足りる． */
 const H264 = "avc1.640028";
 
 /** WebM では代えない．SNS の多くが受け付けないためである． */

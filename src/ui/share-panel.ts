@@ -1,11 +1,10 @@
 import type { Municipality } from "../core/municipality";
 import { byId } from "./dom";
-import type { Caption, Clip } from "./reel-painter";
+import type { Scene } from "./reel-painter";
 import { canMakeVideo, canShareVideo } from "./video-support";
 
 export interface ShareOffer {
-  readonly clips: readonly Clip[];
-  readonly caption: Caption;
+  readonly scene: Scene;
   readonly fileName: string;
   /** 再生リンクの投稿．実際のとみおモードでは，書き換えたリンクが発表と紛れるため null にする． */
   readonly post: { readonly text: string; readonly url: string } | null;
@@ -150,7 +149,8 @@ export class SharePanel {
     // 最初には読み込まない．共有しない人にまで，動画の部品を配ることになるためである．
     const { makeVideo } = await import("./reel-video");
     return makeVideo({
-      ...offer,
+      scene: offer.scene,
+      fileName: offer.fileName,
       lookup: this.#lookup,
       signal,
       onProgress: (ratio) => {

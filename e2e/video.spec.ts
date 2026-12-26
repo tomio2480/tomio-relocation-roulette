@@ -47,7 +47,7 @@ test.describe("パソコン", () => {
       page.getByRole("button", { name: "動画を保存" }).click(),
     ]);
     await expect(page.getByText("動画を保存しました")).toBeVisible();
-    expect(download.suggestedFilename()).toMatch(/^next-town-roulette-\d{5}\.mp4$/);
+    expect(download.suggestedFilename()).toMatch(/^next-town-roulette-\d{5}-\d{5}\.mp4$/);
     const video = (await readFile(await download.path())).toString("base64");
     // 公開版の CSP は動画の読み込みを許さないため，別のページで開く．
     const viewer = await page.context().newPage();
