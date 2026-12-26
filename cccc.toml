@@ -1,0 +1,6 @@
+# 上限は furano-wine-toast-ordinance-compliance-game と揃える．
+# 導入時（2026-12-26）の最大値は，認知的複雑度が 5，循環的複雑度が 6．
+languages = ["es"]
+exclude = ["**/*.test.ts", "dist/**"]
+max-cognitive = 8
+max-cyclomatic = 8

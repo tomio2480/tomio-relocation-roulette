@@ -6,6 +6,7 @@ node_modules/
 dist/
 playwright-report/
 test-results/
+.cccc.cache
 
 # 秘密情報
 .env

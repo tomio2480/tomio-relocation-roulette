@@ -12,7 +12,6 @@ export function checkState(node: AreaNode, selected: ReadonlySet<string>): Check
   return count === node.codes.length ? "all" : "some";
 }
 
-/** 括りをまとめて ON/OFF した新しい選択を返す． */
 export function setNode(
   node: AreaNode,
   selected: ReadonlySet<string>,

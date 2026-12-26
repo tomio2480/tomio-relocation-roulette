@@ -4,7 +4,6 @@ export interface Municipality {
   readonly name: string;
 }
 
-/** 市区町村データ（municipalities.json）の 1 都道府県分． */
 export interface PrefectureRecord {
   readonly name: string;
   readonly groups: readonly {
@@ -13,7 +12,7 @@ export interface PrefectureRecord {
   }[];
 }
 
-/** 選択パネルの 1 行．codes は配下の全市区町村で，市区町村自身の行は children が空になる． */
+/** 配下の codes を木からその都度集めない．選択が変わるたびに全行で数え直すためである． */
 export interface AreaNode {
   readonly id: string;
   readonly label: string;
@@ -26,10 +25,7 @@ const REGIONS: readonly (readonly [region: string, prefectures: readonly string[
   ["関東", ["茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県"]],
   [
     "中部",
-    [
-      "新潟県", "富山県", "石川県", "福井県", "山梨県",
-      "長野県", "岐阜県", "静岡県", "愛知県",
-    ],
+    ["新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県", "静岡県", "愛知県"],
   ],
   ["近畿", ["三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県"]],
   ["中国", ["鳥取県", "島根県", "岡山県", "広島県", "山口県"]],
@@ -63,7 +59,7 @@ function prefectureNode(record: PrefectureRecord): AreaNode {
   return branch(record.name, record.name, groups);
 }
 
-/** 地方・都道府県・振興局や郡・市区町村の順に括った木を作る．北海道は地方の段を置かない． */
+/** 北海道には地方の段を置かない．都道府県と 1 対 1 になり，開く手間だけが増えるためである． */
 export function buildAreaTree(records: readonly PrefectureRecord[]): AreaNode[] {
   const nodes = new Map(records.map((record) => [record.name, prefectureNode(record)]));
   const take = (name: string): AreaNode => {

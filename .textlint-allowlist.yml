@@ -1,5 +1,5 @@
 # 中央の textlint 設定に加える，このリポジトリ固有の例外．
 # 書式は tomio2480/github-workflows の templates/.textlint-allowlist.yml に従う．
 allow:
-  - '/(?<=^[表図] [0-9]+[.] .*)[^．。.]$/m' # 図表キャプション末尾の句点なし：ja-no-mixed-period 例外
+  - "/(?<=^[表図] [0-9]+[.] .*)[^．。.]$/m" # 図表キャプション末尾の句点なし：ja-no-mixed-period 例外
   - 東京都千代田区 # 地名：max-kanji-continuous-len 例外

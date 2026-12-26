@@ -14,7 +14,7 @@ function seeded(seed: number): () => number {
 const pool = Array.from({ length: 100 }, (_, index) => `c${index}`);
 
 describe("randomInt", () => {
-  it("割り切れない端の値を引き直し，偏りを作らない", () => {
+  it("乱数の範囲の端でも，特定の値へ偏らない", () => {
     // 2^32 % 3 = 1 のため，最大値 1 つだけが余りになる．
     const values = [0xffffffff, 4];
     expect(randomInt(3, () => values.shift() ?? 0)).toBe(1);
