@@ -27,7 +27,7 @@
         <button id="leave-replay" type="button">再生をやめて自分で回す</button>
       </section>
       <p id="replay-error" class="replay-note" hidden>
-        共有リンクを読み取れませんでした．リンクが途中で切れている可能性があります．このまま自分で回せます．
+        共有リンクを読み取れませんでした．リンクが途中で切れているか，古い形式の可能性があります．このまま自分で回せます．
       </p>
       <fieldset id="mode" class="mode">
         <legend>モード</legend>
@@ -42,17 +42,27 @@
           <input type="radio" name="mode" value="random" checked />
           <span>
             <strong>ランダム</strong>
-            <span class="note">選んだ市区町村の中から 1 つ出ます</span>
+            <span class="note">選んだ市区町村の中から，移住先と勤務地が 1 つずつ出ます</span>
           </span>
         </label>
       </fieldset>
 
       <section class="stage" aria-labelledby="stage-heading">
-        <h2 id="stage-heading" class="visually-hidden">ルーレット</h2>
-        <div id="screen" class="screen" aria-hidden="true">
-          <p id="screen-title" class="screen-title"></p>
-          <div id="drum" class="drum"></div>
-        </div>
+        <h2 id="stage-heading" class="stage-heading"></h2>
+        <fieldset id="start-date-field" class="start-date">
+          <legend class="visually-hidden">開始日</legend>
+          <label for="start-date">いつから</label>
+          <input
+            id="start-date"
+            type="date"
+            value="2027-02-01"
+            min="1900-01-01"
+            max="2999-12-31"
+            aria-describedby="start-date-note"
+          />
+          <span id="start-date-note" class="note">空にすると，日付なしになります</span>
+        </fieldset>
+        <div id="drums" class="drums" aria-hidden="true"></div>
         <button id="spin" type="button" class="spin">ルーレットを回す</button>
         <dl id="results" class="results"></dl>
         <p id="link-note" class="note link-note" hidden>

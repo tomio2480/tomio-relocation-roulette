@@ -133,12 +133,88 @@ input {
   accent-color: var(--blue);
 }
 
+/* 見出しと開始日 */
+.stage-heading {
+  font-size: clamp(1.125rem, 0.8rem + 1.5vw, 1.75rem);
+  text-wrap: balance;
+  line-height: 1.4;
+}
+
+.start-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  margin-block-start: 0.5rem;
+}
+
+.start-date label {
+  font-weight: 700;
+}
+
+.start-date input {
+  width: auto;
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+}
+
+/* 移住先と勤務地の見分け．名前と絵を主とし，色は添えるだけにする */
+.is-home {
+  --slot: #ffb74d;
+}
+
+.is-workplace {
+  --slot: #81e0a0;
+}
+
+.slot-icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: var(--slot);
+}
+
+/* 幅が足りない端末では縦に積む．並べると名前が小さくて読めないためである */
+.drums,
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+}
+
+.drums {
+  margin-block-start: 0.75rem;
+}
+
+.unit {
+  border: 3px solid var(--slot);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.unit-label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 1rem;
+  background: var(--panel);
+  color: var(--slot);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
 /* 大画面 */
 .screen {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  border: 0.5rem solid #02060f;
   background: linear-gradient(#071a3d, #14549a 50%, #071a3d);
   container-type: inline-size;
   font-weight: 700;
@@ -303,27 +379,20 @@ h3 {
   margin-block-start: 0.5rem;
 }
 
-.results {
-  display: grid;
-  gap: 0.5rem;
-}
-
 .result {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1rem;
   align-items: baseline;
   padding: 0.5rem 1rem;
-  border-inline-start: 0.375rem solid var(--line);
+  border-inline-start: 0.375rem solid var(--slot);
   background: var(--panel);
 }
 
-.result.is-drawn {
-  border-color: var(--pink);
-}
-
 .result dt {
-  color: var(--muted);
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .result dd {
@@ -409,23 +478,6 @@ h3 {
 footer {
   margin-block-start: 2rem;
   font-size: 0.875rem;
-}
-
-@media (min-width: 56rem) {
-  main {
-    grid-template-columns: 3fr 2fr;
-  }
-
-  .mode,
-  .replay-note {
-    grid-column: 1 / -1;
-  }
-
-  .stage:has(+ .areas[hidden]) {
-    grid-column: 1 / -1;
-    width: min(100%, 48rem);
-    margin-inline: auto;
-  }
 }
 
 @media (forced-colors: active) {
