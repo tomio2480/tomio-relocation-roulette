@@ -1,12 +1,15 @@
 // Wikidata（CC0）の公式サイトを 1 件ずつ開いて確かめ，src/data/official-sites.json を作る．
 // 使い方: node scripts/generate-official-sites.mjs
 // 自動で確かめられないものは，人が確かめて scripts/confirmed-sites.json へ書く．そちらを優先する．
+// 自動で採るのは，自治体用のドメインと，今の一覧とホストが同じものだけである．
 import { readFileSync, writeFileSync } from "node:fs";
 
 const ENDPOINT = "https://query.wikidata.org/sparql";
 const USER_AGENT = "Mozilla/5.0 (compatible; official-site-check/1.0)";
 const CONCURRENCY = 60;
 const TIMEOUT_MS = 15_000;
+/** city.example.co.jp のように，自治体でなくても取れる汎用の区分． */
+const GENERAL_LABELS = new Set(["ac", "ad", "co", "ed", "go", "gr", "ne", "or"]);
 const QUERY = `SELECT ?code ?label ?url WHERE {
   ?item wdt:P429 ?code ; p:P856 ?statement ; rdfs:label ?label .
   ?statement ps:P856 ?url ; wikibase:rank ?rank .
@@ -76,14 +79,29 @@ function settledUrl(requested, reached) {
   return new URL(requested).host === new URL(reached).host ? requested : reached;
 }
 
+/** ページ名だけでは採らない．誰でも書き換えられる Wikidata から，名前を載せた無関係なサイトが混ざり得るためである． */
+function isTrustedHost(url, knownUrl) {
+  const { host, hostname } = new URL(url);
+  if (knownUrl !== undefined && new URL(knownUrl).host === host) return true;
+  if (hostname.endsWith(".lg.jp")) return true;
+  const area = /(?:^|\.)(?:city|town|vill)\.[\w-]+\.([a-z]+)\.jp$/.exec(hostname)?.[1];
+  return area !== undefined && !GENERAL_LABELS.has(area);
+}
+
+function judge(item, url, title) {
+  if (!title.normalize("NFKC").includes(item.name.normalize("NFKC"))) return title;
+  return isTrustedHost(url, known[item.code]) ? "" : `未確認のドメイン: ${title}`;
+}
+
 async function checkSite(item) {
   const secure = item.url.replace(/^http:/, "https:");
   let reason = "";
   for (const url of new Set([secure, item.url])) {
     try {
       const page = await openPage(url);
-      const ok = page.title.normalize("NFKC").includes(item.name.normalize("NFKC"));
-      return { ...item, url: settledUrl(url, page.url), ok, reason: page.title };
+      const settled = settledUrl(url, page.url);
+      const problem = judge(item, settled, page.title);
+      return { ...item, url: settled, ok: page.title !== "" && problem === "", reason: problem };
     } catch (error) {
       reason = String(error.cause?.code ?? error.message);
     }
@@ -101,6 +119,7 @@ async function mapConcurrently(items, work) {
   return results;
 }
 
+const known = readJson("../src/data/official-sites.json");
 const confirmed = readJson("./confirmed-sites.json");
 const candidates = await fetchCandidates();
 const targets = readJson("../src/data/municipalities.json")
