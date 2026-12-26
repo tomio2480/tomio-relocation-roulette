@@ -1,15 +1,13 @@
 // Wikidata（CC0）の公式サイトを 1 件ずつ開いて確かめ，src/data/official-sites.json を作る．
 // 使い方: node scripts/generate-official-sites.mjs
 // 自動で確かめられないものは，人が確かめて scripts/confirmed-sites.json へ書く．そちらを優先する．
-// 自動で採るのは，自治体用のドメインと，今の一覧とホストが同じものだけである．
+// 自動で採るのは，自治体専用の .lg.jp と，今の一覧とホストが同じものだけである．
 import { readFileSync, writeFileSync } from "node:fs";
 
 const ENDPOINT = "https://query.wikidata.org/sparql";
 const USER_AGENT = "Mozilla/5.0 (compatible; official-site-check/1.0)";
 const CONCURRENCY = 60;
 const TIMEOUT_MS = 15_000;
-/** city.example.co.jp のように，自治体でなくても取れる汎用の区分． */
-const GENERAL_LABELS = new Set(["ac", "ad", "co", "ed", "go", "gr", "ne", "or"]);
 const QUERY = `SELECT ?code ?label ?url WHERE {
   ?item wdt:P429 ?code ; p:P856 ?statement ; rdfs:label ?label .
   ?statement ps:P856 ?url ; wikibase:rank ?rank .
@@ -82,10 +80,8 @@ function settledUrl(requested, reached) {
 /** ページ名だけでは採らない．誰でも書き換えられる Wikidata から，名前を載せた無関係なサイトが混ざり得るためである． */
 function isTrustedHost(url, knownUrl) {
   const { host, hostname } = new URL(url);
-  if (knownUrl !== undefined && new URL(knownUrl).host === host) return true;
-  if (hostname.endsWith(".lg.jp")) return true;
-  const area = /(?:^|\.)(?:city|town|vill)\.[\w-]+\.([a-z]+)\.jp$/.exec(hostname)?.[1];
-  return area !== undefined && !GENERAL_LABELS.has(area);
+  // city.example.aomori.jp の形は採らない．都道府県名の付くドメインは，自治体でなくても登録できるためである．
+  return hostname.endsWith(".lg.jp") || (knownUrl !== undefined && new URL(knownUrl).host === host);
 }
 
 function judge(item, url, title) {
