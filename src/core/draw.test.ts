@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReel, randomInt, reelPosition } from "./draw";
+import { buildReel, randomInt } from "./draw";
 
 /** 再現できる擬似乱数（mulberry32）． */
 function seeded(seed: number): () => number {
@@ -63,22 +63,5 @@ describe("buildReel", () => {
 
   it("候補にない当選者は受け付けない", () => {
     expect(() => buildReel(pool, "zz", seeded(1))).toThrow(RangeError);
-  });
-});
-
-describe("reelPosition", () => {
-  it("0 から止まる位置まで戻らずに進み，次第に遅くなる", () => {
-    const positions = Array.from({ length: 11 }, (_, i) => reelPosition(i * 1000, 10_000, 60));
-    const steps = positions.slice(1).map((value, i) => value - (positions[i] ?? 0));
-    expect(positions[0]).toBe(0);
-    expect(positions[10]).toBe(60);
-    steps.forEach((step, i) => {
-      expect(step).toBeGreaterThan(0);
-      if (i > 0) expect(step).toBeLessThan(steps[i - 1] ?? 0);
-    });
-  });
-
-  it("時間を過ぎても止まる位置を越えない", () => {
-    expect(reelPosition(99_999, 10_000, 60)).toBe(60);
   });
 });

@@ -1,3 +1,5 @@
+import { STOP_INDEX } from "./motion";
+
 export type RandomUint32 = () => number;
 
 export interface Reel {
@@ -6,7 +8,6 @@ export interface Reel {
 }
 
 const UINT32_RANGE = 2 ** 32;
-const STOP_INDEX = 60;
 const ROWS_BEYOND_WINNER = 4;
 
 export const cryptoRandom: RandomUint32 = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
@@ -45,9 +46,4 @@ export function buildReel(pool: readonly string[], winner: string, random: Rando
   const after: string[] = [];
   for (let i = 0; i < ROWS_BEYOND_WINNER; i += 1) after.push(pickExcept(after.at(-1) ?? winner));
   return { codes: [...before.reverse(), winner, ...after], stopIndex: STOP_INDEX };
-}
-
-export function reelPosition(elapsed: number, duration: number, stopIndex: number): number {
-  const progress = Math.min(Math.max(elapsed / duration, 0), 1);
-  return stopIndex * (1 - (1 - progress) ** 3);
 }

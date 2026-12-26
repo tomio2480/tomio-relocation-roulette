@@ -35,6 +35,7 @@ const modeField = byId("mode", HTMLFieldSetElement);
 const screen = byId("screen", HTMLElement);
 const screenTitle = byId("screen-title", HTMLElement);
 const spinButton = byId("spin", HTMLButtonElement);
+const skipButton = byId("skip", HTMLButtonElement);
 const results = byId("results", HTMLElement);
 const linkNote = byId("link-note", HTMLElement);
 const status = byId("status", HTMLElement);
@@ -68,7 +69,7 @@ function select(next: ReadonlySet<string>): void {
 }
 
 function buttonLabel(rounds: readonly Round[]): string {
-  if (spinning) return "すぐに止める";
+  if (spinning) return "回転中";
   const next = rounds[drawnCodes.length];
   if (next === undefined) return "もう一度回す";
   return mode === "actual" ? `${next.label}のルーレットを回す` : "ルーレットを回す";
@@ -109,7 +110,10 @@ function render(): void {
     : `${selected.size.toLocaleString("ja-JP")} 件を選択中`;
   areaCount.classList.toggle("is-empty", nothingSelected);
   spinButton.disabled = nothingSelected;
+  // 回転中は disabled にしない．キーボードのフォーカスが失われるためである．
+  spinButton.ariaDisabled = spinning ? "true" : null;
   spinButton.textContent = buttonLabel(rounds);
+  skipButton.hidden = !spinning;
   renderResults(rounds);
   linkNote.hidden = drawnCodes.length === 0;
 }
@@ -130,6 +134,7 @@ async function spin(): Promise<void> {
   if (drawnCodes.length === currentRounds().length) returnToTitle();
   const round = currentRounds()[drawnCodes.length];
   if (round === undefined) return;
+  showTitle(round);
   const pool = mode === "actual" ? allCodes : [...selected];
   const winner = round.fixedWinner ?? pickOne(pool, cryptoRandom);
   spinning = true;
@@ -138,14 +143,17 @@ async function spin(): Promise<void> {
   render();
   await drum.spin(buildReel(pool, winner, cryptoRandom));
   spinning = false;
+  if (document.activeElement === skipButton) spinButton.focus();
   drawnCodes = [...drawnCodes, winner];
   status.textContent = `${round.label}は，${fullName(winner)}です．`;
   render();
 }
 
 spinButton.addEventListener("click", () => {
-  if (spinning) drum.skip();
-  else void spin();
+  if (!spinning) void spin();
+});
+skipButton.addEventListener("click", () => {
+  drum.skip();
 });
 byId("select-all", HTMLButtonElement).addEventListener("click", () => {
   select(new Set(allCodes));

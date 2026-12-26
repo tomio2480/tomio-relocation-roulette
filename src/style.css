@@ -157,7 +157,33 @@ input {
 
 .is-running .screen-title,
 .screen:not(.is-running) .drum {
-  visibility: hidden;
+  opacity: 0;
+}
+
+/* 題字が消えてから名前が浮かぶまでの長さは，core/motion.ts の静止時間に収める */
+@media (prefers-reduced-motion: no-preference) {
+  .is-running .screen-title {
+    animation: appear 0.6s 0.3s reverse both;
+  }
+
+  .is-running .drum {
+    animation: appear 0.6s 0.9s both;
+  }
+
+  .is-running .drum.is-stopped,
+  .is-running .screen-title:has(+ .is-stopped) {
+    animation: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .drum {
@@ -186,14 +212,8 @@ input {
   font-size: 0.4em;
 }
 
-.is-stopped .drum-row:not(.is-winner) {
-  filter: brightness(0.55);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .is-stopped .drum-row {
-    transition: filter 0.4s;
-  }
+.drum-row.is-winner {
+  z-index: 1;
 }
 
 /* 操作と結果 */
@@ -208,7 +228,7 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
+button:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -222,6 +242,22 @@ button:disabled {
   color: var(--ink);
   font-size: 1.125rem;
   font-weight: 700;
+}
+
+/* 出たり消えたりしても，下の選択欄を動かさない */
+.skip-slot {
+  display: flex;
+  justify-content: end;
+  min-height: 2.75rem;
+  margin-block-start: 0.5rem;
+}
+
+.skip {
+  padding: 0 0.5rem;
+  border: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration: underline;
 }
 
 .results {

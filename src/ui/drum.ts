@@ -1,13 +1,15 @@
 import type { Reel } from "../core/draw";
-import { reelPosition } from "../core/draw";
+import { TOTAL_MS, reelPosition, winnerGrowth } from "../core/motion";
 import type { Municipality } from "../core/municipality";
 import { create } from "./dom";
 
-const SPIN_DURATION_MS = 10_000;
 /** 流す行をすべては要素にしない．同時に見えるのは一部だけのため，端で消えた行を使い回す． */
 const ROW_COUNT = 7;
 const ROW_ANGLE_RAD = Math.PI / 7.5;
 const RADIUS_PERCENT = 62;
+const WINNER_SCALE = 1.9;
+const WINNER_MAX_WIDTH_RATIO = 0.94;
+const LOSER_DIMMING = 0.45;
 
 interface Row {
   readonly element: HTMLElement;
@@ -45,9 +47,10 @@ export class Drum {
     const startedAt = performance.now();
     await new Promise<void>((resolve) => {
       const frame = (): void => {
-        const elapsed = this.#skipRequested ? SPIN_DURATION_MS : performance.now() - startedAt;
-        this.#render(reel, reelPosition(elapsed, SPIN_DURATION_MS, reel.stopIndex));
-        if (elapsed >= SPIN_DURATION_MS) resolve();
+        const elapsed = this.#skipRequested ? TOTAL_MS : performance.now() - startedAt;
+        this.#render(reel, reelPosition(elapsed));
+        this.#emphasize(winnerGrowth(elapsed));
+        if (elapsed >= TOTAL_MS) resolve();
         else requestAnimationFrame(frame);
       };
       frame();
@@ -74,5 +77,22 @@ export class Drum {
     row.element.style.top = `${50 - Math.sin(angle) * RADIUS_PERCENT}%`;
     row.element.style.transform = `translateY(-50%) scale(${0.7 + 0.3 * depth}, ${depth})`;
     row.element.style.opacity = String(depth ** 1.5);
+  }
+
+  #emphasize(growth: number): void {
+    for (const row of this.#rows) {
+      const isWinner = row.element.classList.contains("is-winner");
+      row.element.style.filter = isWinner ? "" : `brightness(${1 - LOSER_DIMMING * growth})`;
+      if (isWinner && growth > 0) {
+        const scale = 1 + (this.#winnerScale(row) - 1) * growth;
+        row.element.style.transform = `translateY(-50%) scale(${scale})`;
+      }
+    }
+  }
+
+  /** 倍率は固定しない．長い名前が画面からはみ出すためである． */
+  #winnerScale(row: Row): number {
+    const width = row.name.offsetLeft + row.name.offsetWidth - row.prefecture.offsetLeft;
+    return Math.min(WINNER_SCALE, (this.#root.clientWidth * WINNER_MAX_WIDTH_RATIO) / width);
   }
 }
