@@ -252,6 +252,10 @@ button:disabled {
   font-weight: 700;
 }
 
+.link-note {
+  margin-block-start: 0.5rem;
+}
+
 /* 市区町村の選択 */
 .areas {
   align-self: start;

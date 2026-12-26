@@ -30,6 +30,15 @@ describe("resolveAnnouncement", () => {
     });
   });
 
+  it("同じ名前が 2 つある泊村は，郡名まで書いたときだけ受け付ける", () => {
+    expect(
+      resolveAnnouncement("北海道泊村（古宇郡）", "北海道泊村(国後郡)", municipalities),
+    ).toEqual({ home: "01403", workplace: "01696" });
+    expect(() => resolveAnnouncement("北海道泊村", "東京都千代田区", municipalities)).toThrow(
+      /NEXT_HOME/,
+    );
+  });
+
   it("一覧にない値は，値そのものを出さずに失敗させる", () => {
     const run = (): unknown => resolveAnnouncement("旭川市1条", "東京都千代田区", municipalities);
     expect(run).toThrow(/NEXT_HOME/);

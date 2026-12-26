@@ -9,7 +9,7 @@ test("Secret が空なら，実際のとみおモードを選べない", async (
   await expect(page.getByRole("radio", { name: "実際のとみお" })).toBeDisabled();
   await expect(page.getByText("まだ発表前のため選べません")).toBeVisible();
   await expect(page.getByRole("radio", { name: "ランダム" })).toBeChecked();
-  await expect(page.getByText("1,741 件を選択中")).toBeVisible();
+  await expect(page.getByText("1,747 件を選択中")).toBeVisible();
 });
 
 test("振興局だけに絞ると，その中の市町村が出る", async ({ page }) => {
@@ -31,14 +31,30 @@ test("振興局だけに絞ると，その中の市町村が出る", async ({ pa
   }
 });
 
+test("北方四島だけに絞ると，6 村のどれかが出る", async ({ page }) => {
+  await page.getByRole("button", { name: "すべて外す" }).click();
+  await page.getByRole("button", { name: "北海道の内訳" }).click();
+  await page.getByRole("checkbox", { name: "北方四島" }).check();
+  await expect(page.getByText("6 件を選択中")).toBeVisible();
+  await page.locator("#spin").click();
+  await page.getByRole("button", { name: "すぐに止める" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    /^次の街は，北海道(色丹村|泊村（国後郡）|留夜別村|留別村|紗那村|蘂取村)です．$/,
+  );
+  await expect(page.locator("#results").getByRole("link")).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.pref\.hokkaido\.lg\.jp\/sm\/hrt\/(sikotanntou|kunasiritou|etorofu)\.html$/,
+  );
+});
+
 test("都道府県を丸ごと外し，市区町村 1 件だけを戻せる", async ({ page }) => {
   await page.getByRole("button", { name: "関東の内訳" }).click();
   await page.getByRole("checkbox", { name: "東京都" }).uncheck();
-  await expect(page.getByText("1,679 件を選択中")).toBeVisible();
+  await expect(page.getByText("1,685 件を選択中")).toBeVisible();
   await page.getByRole("button", { name: "東京都の内訳" }).click();
   await page.getByRole("button", { name: "特別区の内訳" }).click();
   await page.getByRole("checkbox", { name: "千代田区" }).check();
-  await expect(page.getByText("1,680 件を選択中")).toBeVisible();
+  await expect(page.getByText("1,686 件を選択中")).toBeVisible();
 });
 
 test("止まった行が画面の中央に来て，結果と一致する", async ({ page }) => {
