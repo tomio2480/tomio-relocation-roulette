@@ -16,6 +16,9 @@ test("移住先，勤務地の順に Secret の値が出る", async ({ page }) =
   await page.getByRole("button", { name: "すぐに止める" }).click();
   await expect(page.getByRole("status")).toHaveText("勤務地は，東京都小笠原村です．");
   await expect(page.locator("#results dd")).toHaveText(["沖縄県与那国町", "東京都小笠原村"]);
+  // 書き換えたリンクが，実際の発表と取り違えられないようにする．
+  await expect(page.locator("#post-link")).toBeHidden();
+  await expect(page.locator("#copy-link")).toBeHidden();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 });

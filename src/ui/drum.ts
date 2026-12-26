@@ -1,15 +1,8 @@
 import type { Reel } from "../core/draw";
 import { TOTAL_MS, reelPosition, winnerGrowth } from "../core/motion";
 import type { Municipality } from "../core/municipality";
+import { ROW_COUNT, loserBrightness, rowPose, visibleIndexes, winnerScale } from "../core/pose";
 import { create } from "./dom";
-
-/** 流す行をすべては要素にしない．同時に見えるのは一部だけのため，端で消えた行を使い回す． */
-const ROW_COUNT = 7;
-const ROW_ANGLE_RAD = Math.PI / 7.5;
-const RADIUS_PERCENT = 62;
-const WINNER_SCALE = 1.9;
-const WINNER_MAX_WIDTH_RATIO = 0.94;
-const LOSER_DIMMING = 0.45;
 
 interface Row {
   readonly element: HTMLElement;
@@ -59,8 +52,8 @@ export class Drum {
   }
 
   #render(reel: Reel, position: number): void {
-    const first = Math.round(position) - Math.floor(ROW_COUNT / 2);
-    for (let index = first; index < first + ROW_COUNT; index += 1) {
+    for (const index of visibleIndexes(position)) {
+      // 端で消えた行の要素を，反対側の行に使い回す．
       const row = this.#rows[((index % ROW_COUNT) + ROW_COUNT) % ROW_COUNT];
       if (row !== undefined) this.#place(row, reel, index, index - position);
     }
@@ -72,27 +65,21 @@ export class Drum {
     row.name.textContent = municipality?.name ?? "";
     row.element.classList.toggle("is-pink", index % 2 !== 0);
     row.element.classList.toggle("is-winner", index === reel.stopIndex);
-    const angle = rowsAboveCenter * ROW_ANGLE_RAD;
-    const depth = Math.max(Math.cos(angle), 0);
-    row.element.style.top = `${50 - Math.sin(angle) * RADIUS_PERCENT}%`;
-    row.element.style.transform = `translateY(-50%) scale(${0.7 + 0.3 * depth}, ${depth})`;
-    row.element.style.opacity = String(depth ** 1.5);
+    const pose = rowPose(rowsAboveCenter);
+    row.element.style.top = `${pose.topPercent}%`;
+    row.element.style.transform = `translateY(-50%) scale(${pose.scaleX}, ${pose.scaleY})`;
+    row.element.style.opacity = String(pose.opacity);
   }
 
   #emphasize(growth: number): void {
     for (const row of this.#rows) {
       const isWinner = row.element.classList.contains("is-winner");
-      row.element.style.filter = isWinner ? "" : `brightness(${1 - LOSER_DIMMING * growth})`;
+      row.element.style.filter = isWinner ? "" : `brightness(${loserBrightness(growth)})`;
       if (isWinner && growth > 0) {
-        const scale = 1 + (this.#winnerScale(row) - 1) * growth;
+        const width = row.name.offsetLeft + row.name.offsetWidth - row.prefecture.offsetLeft;
+        const scale = winnerScale(growth, width, this.#root.clientWidth);
         row.element.style.transform = `translateY(-50%) scale(${scale})`;
       }
     }
-  }
-
-  /** 倍率は固定しない．長い名前が画面からはみ出すためである． */
-  #winnerScale(row: Row): number {
-    const width = row.name.offsetLeft + row.name.offsetWidth - row.prefecture.offsetLeft;
-    return Math.min(WINNER_SCALE, (this.#root.clientWidth * WINNER_MAX_WIDTH_RATIO) / width);
   }
 }

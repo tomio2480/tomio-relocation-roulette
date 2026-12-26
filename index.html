@@ -19,6 +19,16 @@
       <p>2027 年 2 月 1 日からの移住先と勤務地を，ルーレットで発表します．</p>
     </header>
     <main>
+      <section id="replay-note" class="replay-note" aria-labelledby="replay-heading" hidden>
+        <h2 id="replay-heading">共有された回の再生</h2>
+        <p>
+          ランダムモードで出た結果です．実際の移住先や勤務地の発表ではありません．リンクは書き換えられるため，本当に出た結果とは限りません．
+        </p>
+        <button id="leave-replay" type="button">再生をやめて自分で回す</button>
+      </section>
+      <p id="replay-error" class="replay-note" hidden>
+        共有リンクを読み取れませんでした．リンクが途中で切れている可能性があります．このまま自分で回せます．
+      </p>
       <fieldset id="mode" class="mode">
         <legend>モード</legend>
         <label>
@@ -51,6 +61,18 @@
         <div class="skip-slot">
           <button id="skip" type="button" class="skip" hidden>すぐに止める</button>
         </div>
+        <section id="share" class="share" aria-labelledby="share-heading" hidden>
+          <h3 id="share-heading">この回を共有する</h3>
+          <div class="share-actions">
+            <button id="share-video" type="button" hidden>動画を共有</button>
+            <a id="post-link" class="button" target="_blank" rel="noopener" hidden
+              >X に再生リンクを投稿</a
+            >
+            <button id="copy-link" type="button" hidden>再生リンクをコピー</button>
+            <button id="save-video" type="button" hidden>動画を保存</button>
+          </div>
+          <p id="share-message" class="note" aria-live="polite"></p>
+        </section>
         <p id="status" class="visually-hidden" role="status"></p>
       </section>
 
@@ -81,7 +103,13 @@
           >CC0</a
         >）を元に確認
       </p>
-      <p><a href="https://github.com/tomio2480/tomio-relocation-roulette">ソースコード</a></p>
+      <p>
+        <a href="https://github.com/tomio2480/tomio-relocation-roulette">ソースコード</a
+        >．動画の作成に <a href="https://github.com/Vanilagy/mediabunny">Mediabunny</a>（<a
+          href="https://www.mozilla.org/en-US/MPL/2.0/"
+          >MPL 2.0</a
+        >）を使用
+      </p>
     </footer>
   </body>
 </html>

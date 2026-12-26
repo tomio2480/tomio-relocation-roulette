@@ -217,7 +217,8 @@ input {
 }
 
 /* 操作と結果 */
-button {
+button,
+.button {
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
   border: 2px solid var(--line);
@@ -258,6 +259,48 @@ button:is(:disabled, [aria-disabled="true"]) {
   color: var(--muted);
   font-size: 0.8125rem;
   text-decoration: underline;
+}
+
+/* 止めるボタンと共有の欄は同時に出ないため，場所を譲る */
+.skip-slot:has(+ .share:not([hidden])) {
+  display: none;
+}
+
+.share {
+  margin-block-start: 1rem;
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* 作成の進み具合で文字数が変わっても，隣のボタンを動かさない */
+#share-video,
+#save-video {
+  min-width: 13rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-note {
+  padding: 0.75rem 1rem;
+  border: 2px solid #ffd54f;
+  border-radius: 0.5rem;
+}
+
+.replay-note button {
+  margin-block-start: 0.5rem;
 }
 
 .results {
@@ -373,7 +416,8 @@ footer {
     grid-template-columns: 3fr 2fr;
   }
 
-  .mode {
+  .mode,
+  .replay-note {
     grid-column: 1 / -1;
   }
 

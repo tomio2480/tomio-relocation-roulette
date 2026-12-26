@@ -57,6 +57,16 @@ export function reelPosition(elapsedMs: number): number {
   return slowingPosition(Math.max(STOP_AT - seconds, 0));
 }
 
+/** 題字の濃さ．画面では src/style.css の appear が同じ時刻で動く．動画でだけ使う． */
+export function titleOpacity(elapsedMs: number): number {
+  return 1 - smoothProgress(elapsedMs / 1000 - 0.3, 0.6);
+}
+
+/** 名前の濃さ．題字と同じく，動画でだけ使う． */
+export function namesOpacity(elapsedMs: number): number {
+  return smoothProgress(elapsedMs / 1000 - 0.9, 0.6);
+}
+
 /** 止まった行の大きくなり具合．0 から 1 までの値を返す． */
 export function winnerGrowth(elapsedMs: number): number {
   return smoothProgress(elapsedMs / 1000 - GROW_AT, GROW_SECONDS);
