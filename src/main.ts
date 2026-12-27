@@ -6,12 +6,7 @@ import { postText } from "./core/post";
 import type { ReelPair, Replay } from "./core/replay";
 import { decodeReplay, encodeReplay, hasReplay } from "./core/replay";
 import { setNode } from "./core/selection";
-import {
-  ANNOUNCED_START_DATE,
-  formatStartDate,
-  isStartDate,
-  movingHeadline,
-} from "./core/start-date";
+import { FIXED_START_DATE, formatStartDate, isStartDate, movingHeadline } from "./core/start-date";
 import { officialSites, records } from "./data/records";
 import { AreaTree } from "./ui/area-tree";
 import { byId, create } from "./ui/dom";
@@ -22,7 +17,7 @@ import { SharePanel } from "./ui/share-panel";
 import type { Slot } from "./ui/slots";
 import { HOME, WORKPLACE, slotIcon } from "./ui/slots";
 
-type Mode = "actual" | "random";
+type Mode = "fixed" | "random";
 
 const municipalities = listMunicipalities(records);
 const allCodes = municipalities.map((item) => item.code);
@@ -63,14 +58,14 @@ const tree = new AreaTree(byId("area-tree", HTMLElement), buildAreaTree(records)
   select(setNode(node, selected, on));
 });
 
-function showsActual(): boolean {
-  return mode === "actual" && replay === null;
+function showsFixed(): boolean {
+  return mode === "fixed" && replay === null;
 }
 
 /** 開始日．決まっていないときは空文字． */
 function startDate(): string {
   if (replay !== null) return replay.startDate;
-  if (mode === "actual") return ANNOUNCED_START_DATE;
+  if (mode === "fixed") return FIXED_START_DATE;
   // 年を打っている途中の「0002 年」なども通知されるため，範囲の外は未入力として扱う．
   return startDateInput.validity.valid && isStartDate(startDateInput.value)
     ? startDateInput.value
@@ -129,7 +124,7 @@ function resultRow(slot: Slot, reel: Reel | undefined): HTMLElement {
 function videoTitle(): string {
   // リンクからは元のモードが分からないため，再生した回には再生であることだけを書く．
   if (replay !== null) return "とみおの次の街ルーレット（再生）";
-  return mode === "actual" ? "とみおの次の街ルーレット" : "とみおの次の街ルーレット（ランダム）";
+  return mode === "fixed" ? "とみおの次の街ルーレット" : "とみおの次の街ルーレット（ランダム）";
 }
 
 function shareOffer(pair: ReelPair): ShareOffer {
@@ -160,7 +155,7 @@ function shareOffer(pair: ReelPair): ShareOffer {
 
 function renderAreas(nothingSelected: boolean): void {
   areaControls.disabled = spinning;
-  areas.hidden = mode === "actual" || replay !== null;
+  areas.hidden = mode === "fixed" || replay !== null;
   areaCount.textContent = nothingSelected
     ? "1 件以上選ぶと回せます"
     : `${selected.size.toLocaleString("ja-JP")} 件を選択中`;
@@ -170,14 +165,14 @@ function renderAreas(nothingSelected: boolean): void {
 function render(): void {
   const nothingSelected = mode === "random" && replay === null && selected.size === 0;
   renderAreas(nothingSelected);
-  picks.hidden = !showsActual();
+  picks.hidden = !showsFixed();
   pickControls.disabled = spinning;
   modeField.disabled = spinning;
   modeField.hidden = replay !== null;
   replayNote.hidden = replay === null;
   leaveReplayButton.disabled = spinning;
   headline.textContent = movingHeadline(startDate());
-  startDateField.hidden = mode === "actual" || replay !== null;
+  startDateField.hidden = mode === "fixed" || replay !== null;
   startDateField.disabled = spinning;
   spinButton.disabled = nothingSelected;
   // 回転中は disabled にしない．キーボードのフォーカスが失われるためである．
@@ -197,12 +192,12 @@ function returnToTitle(): void {
 }
 
 function drawPair(): ReelPair {
-  const actual = mode === "actual";
-  const pool = actual ? allCodes : [...selected];
+  const fixed = mode === "fixed";
+  const pool = fixed ? allCodes : [...selected];
   const draw = (ending: Ending): Reel => buildReel(pool, ending, cryptoRandom);
   return {
-    home: draw(actual ? homePicker.ending() : []),
-    workplace: draw(actual ? workplacePicker.ending() : []),
+    home: draw(fixed ? homePicker.ending() : []),
+    workplace: draw(fixed ? workplacePicker.ending() : []),
   };
 }
 
@@ -241,7 +236,7 @@ byId("select-none", HTMLButtonElement).addEventListener("click", () => {
 });
 modeField.addEventListener("change", (event) => {
   if (!(event.target instanceof HTMLInputElement)) return;
-  mode = event.target.value === "actual" ? "actual" : "random";
+  mode = event.target.value === "fixed" ? "fixed" : "random";
   returnToTitle();
 });
 

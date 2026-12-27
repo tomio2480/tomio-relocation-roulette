@@ -7,7 +7,7 @@ const baseURL = `http://localhost:${PORT}${BASE_PATH}`;
 
 const phone = { ...devices["Pixel 7"], baseURL };
 const desktop = { ...devices["Desktop Chrome"], baseURL };
-const pages = /(actual|random|share)\.spec\.ts$/;
+const pages = /(fixed|random|share)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "e2e",

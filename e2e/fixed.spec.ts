@@ -36,7 +36,7 @@ async function shownEnding(page: Page, kind: "is-home" | "is-workplace"): Promis
 
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("radio", { name: "実際のとみお" }).check();
+  await page.getByRole("radio", { name: "結果を固定する" }).check();
 });
 
 test("結果，1 つ前，2 つ前に指定した街が，移住先と勤務地で取り違えなく出る", async ({ page }) => {
@@ -74,7 +74,7 @@ test("指定した結果を，決まった文と再生リンクで投稿でき�
     Reflect.deleteProperty(globalThis, "VideoEncoder");
   });
   await page.reload();
-  await page.getByRole("radio", { name: "実際のとみお" }).check();
+  await page.getByRole("radio", { name: "結果を固定する" }).check();
   await pick(page, "移住先", "結果", ["沖縄県", "与那国町"]);
   await pick(page, "勤務地", "結果", ["東京都", "小笠原村"]);
   await spin(page);
