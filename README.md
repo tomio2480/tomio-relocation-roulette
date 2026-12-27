@@ -13,6 +13,7 @@
 - 📤 結果の共有
 - 📣 発表のしかた
 - 🛠 開発
+- 🖼 リンクのプレビュー画像
 - 🗾 市区町村データ
 - 📄 ライセンス
 
@@ -94,6 +95,15 @@ Playwright の Chromium は，MP4 に使う H.264 を扱えないためです．
 関数ごとの複雑度が `cccc.toml` の上限を超えると失敗します．
 
 要求と要件は [どこに住みどこへ出勤するか決めてあげます 要求・要件](docs/spec/requirements.md) にあります．
+
+## 🖼 リンクのプレビュー画像
+
+SNS でリンクを貼ったときに出る画像は `public/ogp.png` です．
+題名を変えたときは，`index.html` の `og:title` も直し，次を実行して作り直します．
+
+```bash
+node scripts/generate-ogp-image.mjs
+```
 
 ## 🗾 市区町村データ
 
