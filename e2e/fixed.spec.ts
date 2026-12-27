@@ -128,9 +128,18 @@ test("選択から外した街の指定だけがランダムに戻り，残り�
   await expect(page.locator("#results dd").last()).toHaveText("高知県馬路村");
 });
 
-test("日付を選べ，見出しと読み上げに入る", async ({ page }) => {
+test("日付を選べ，案内文と見出しと読み上げに入る", async ({ page }) => {
   await expect(page.getByLabel("いつから")).toHaveValue("2027-02-01");
+  const lead = page.getByRole("banner").getByRole("paragraph");
+  await expect(lead).toHaveText(
+    "2027 年 2 月 1 日からの移住先と勤務地を，ルーレットで発表します．",
+  );
+  await page.getByLabel("いつから").fill("");
+  await expect(lead).toHaveText("次の移住先と勤務地を，ルーレットで発表します．");
   await page.getByLabel("いつから").fill("2028-04-01");
+  await expect(lead).toHaveText(
+    "2028 年 4 月 1 日からの移住先と勤務地を，ルーレットで発表します．",
+  );
   await expect(page.locator("#stage-heading")).toHaveText("2028 年 4 月 1 日からの移住先と勤務地");
   await spin(page);
   await expect(page.getByRole("status")).toHaveText(/^2028 年 4 月 1 日から，/);
