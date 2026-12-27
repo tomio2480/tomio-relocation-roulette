@@ -6,8 +6,7 @@ import { canMakeVideo, canShareVideo } from "./video-support";
 export interface ShareOffer {
   readonly scene: Scene;
   readonly fileName: string;
-  /** 再生リンクの投稿．実際のとみおモードでは，書き換えたリンクが発表と紛れるため null にする． */
-  readonly post: { readonly text: string; readonly url: string } | null;
+  readonly post: { readonly text: string; readonly url: string };
 }
 
 function isNamed(error: unknown, name: string): boolean {
@@ -47,7 +46,7 @@ export class SharePanel {
     this.#lookup = lookup;
     this.#copyButton.addEventListener("click", () => void this.#copy());
     this.#shareButton.addEventListener("click", () => {
-      void this.#withVideo(this.#shareButton, (file) => this.#share(file));
+      void this.#withVideo(this.#shareButton, (file, { post }) => this.#share(file, post));
     });
     this.#saveButton.addEventListener("click", () => {
       void this.#withVideo(this.#saveButton, (file) => {
@@ -79,25 +78,24 @@ export class SharePanel {
   }
 
   #render(): void {
-    const post = this.#offer?.post ?? null;
     const sharesVideo = this.#makesVideo && this.#sharesVideo;
     this.#shareButton.hidden = !sharesVideo;
     this.#saveButton.hidden = !this.#makesVideo || sharesVideo;
-    this.#renderPost(sharesVideo ? null : post);
-    this.#root.hidden = this.#offer === null || (post === null && !this.#makesVideo);
+    this.#renderPost(sharesVideo ? undefined : this.#offer?.post);
+    this.#root.hidden = this.#offer === null;
   }
 
-  #renderPost(post: ShareOffer["post"]): void {
-    this.#postLink.hidden = post === null;
-    this.#copyButton.hidden = post === null;
-    if (post !== null) {
+  #renderPost(post: ShareOffer["post"] | undefined): void {
+    this.#postLink.hidden = post === undefined;
+    this.#copyButton.hidden = post === undefined;
+    if (post !== undefined) {
       const query = new URLSearchParams({ text: post.text, url: post.url });
       this.#postLink.href = `https://x.com/intent/post?${query.toString()}`;
     }
   }
 
   async #copy(): Promise<void> {
-    const url = this.#offer?.post?.url;
+    const url = this.#offer?.post.url;
     if (url === undefined) return;
     try {
       await navigator.clipboard.writeText(url);
@@ -109,7 +107,7 @@ export class SharePanel {
 
   async #withVideo(
     button: HTMLButtonElement,
-    use: (file: File) => void | Promise<void>,
+    use: (file: File, offer: ShareOffer) => void | Promise<void>,
   ): Promise<void> {
     const offer = this.#offer;
     if (offer === null || this.#making !== null) return;
@@ -126,7 +124,7 @@ export class SharePanel {
       // 書き出しの直後に次の回が始まることもある．前の回の動画を残さない．
       if (making.signal.aborted) return;
       this.#video = file;
-      await use(file);
+      await use(file, offer);
     } catch (error) {
       if (!making.signal.aborted) {
         console.error(error);
@@ -159,9 +157,10 @@ export class SharePanel {
     });
   }
 
-  async #share(file: File): Promise<void> {
+  async #share(file: File, { text, url }: ShareOffer["post"]): Promise<void> {
     try {
-      await navigator.share({ files: [file] });
+      // url の欄は使わない．ファイルと一緒に渡すと，捨てる共有先があるためである．
+      await navigator.share({ files: [file], text: `${text} ${url}` });
       this.#message.textContent = "";
     } catch (error) {
       if (isNamed(error, "AbortError")) {

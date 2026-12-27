@@ -7,8 +7,8 @@ import { decodeReplay, encodeReplay, hasReplay } from "./replay";
 const codes = listMunicipalities(records).map((item) => item.code);
 const known = new Set(codes);
 const replay = {
-  home: buildReel(codes, "01207", cryptoRandom),
-  workplace: buildReel(codes, "47382", cryptoRandom),
+  home: buildReel(codes, [["01207"]], cryptoRandom),
+  workplace: buildReel(codes, [["47382"]], cryptoRandom),
   startDate: "2027-04-01",
 };
 
@@ -24,7 +24,7 @@ describe("再生リンク", () => {
 
   it("全国のどの市区町村のコードも元に戻る", () => {
     for (const code of codes) {
-      const only = { ...replay, workplace: buildReel([code], code, cryptoRandom) };
+      const only = { ...replay, workplace: buildReel([code], [], cryptoRandom) };
       expect(decodeReplay(encodeReplay(only), known)).toEqual(only);
     }
   });

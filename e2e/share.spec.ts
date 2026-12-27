@@ -31,15 +31,15 @@ test.describe("再生リンク", () => {
     await expect(page.locator("#share")).toBeHidden();
   });
 
-  test("X の投稿画面へ，結果とランダムモードであることと再生リンクを渡す", async ({ page }) => {
+  test("X の投稿画面へ，決まった文と再生リンクを渡す", async ({ page }) => {
     const [home, workplace] = await drawOnce(page);
     const link = page.getByRole("link", { name: "X に再生リンクを投稿" });
     const url = new URL((await link.getAttribute("href")) ?? "");
     expect(url.origin + url.pathname).toBe("https://x.com/intent/post");
-    expect(url.searchParams.get("text")).toContain(
-      `2027 年 2 月 1 日から，移住先は${home ?? ""}，勤務地は${workplace ?? ""}です．`,
+    expect(url.searchParams.get("text")).toBe(
+      `2027-02-01 以降のわたしの居住地は${home ?? ""}！勤務地は${workplace ?? ""}になりました！がんばって通うぞ～✌😇✌ #居住地勤務地ルーレット`,
     );
-    expect(url.searchParams.get("text")).toContain("ランダムモード");
+    expect(url.searchParams.get("url")).toContain("#replay=20270201");
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(page.getByRole("button", { name: "動画を保存" })).toBeHidden();
   });
@@ -52,7 +52,7 @@ test.describe("再生リンク", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await replayUrl(page));
   });
 
-  test("リンクを開くと，発表でないと断ったうえで同じ日付と結果を何度でも再生する", async ({
+  test("リンクを開くと，本当の結果とは限らないと断ったうえで同じ日付と結果を何度でも再生する", async ({
     page,
   }) => {
     const [home = "", workplace = ""] = await drawOnce(page);
@@ -61,7 +61,7 @@ test.describe("再生リンク", () => {
     await expect(page.locator("#results dd")).toHaveText([home, workplace]);
     await page.goto(await replayUrl(page));
     await expect(page.getByRole("heading", { name: "共有された回の再生" })).toBeVisible();
-    await expect(page.getByText("実際の移住先や勤務地の発表ではありません")).toBeVisible();
+    await expect(page.getByText("実際の移住先と勤務地とは限りません")).toBeVisible();
     await expect(page.locator("#stage-heading")).toHaveText(
       "2028 年 4 月 1 日からの移住先と勤務地",
     );

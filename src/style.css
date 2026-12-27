@@ -59,7 +59,7 @@ footer {
   color: var(--muted);
 }
 
-:where(a, button, input):focus-visible {
+:where(a, button, input, select, summary):focus-visible {
   outline: 3px solid #ffd54f;
   outline-offset: 3px;
 }
@@ -110,10 +110,6 @@ fieldset {
 
 .mode label:has(:checked) {
   border-color: var(--blue);
-}
-
-.mode label:has([value="actual"]:disabled) {
-  border-style: dashed;
 }
 
 .mode label:has(:disabled) {
@@ -402,6 +398,61 @@ h3 {
 
 .link-note {
   margin-block-start: 0.5rem;
+}
+
+/* 結果の指定 */
+.picks {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+
+.picks summary {
+  min-height: 2.75rem;
+  align-content: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem 1.5rem;
+  margin-block: 0.75rem;
+}
+
+.pick legend {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0;
+  color: var(--slot);
+  font-weight: 700;
+}
+
+.pick-row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(6.25rem, 1fr) 2fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block-start: 0.5rem;
+}
+
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: inherit;
+  font: inherit;
+}
+
+select:disabled {
+  opacity: 0.6;
 }
 
 /* 市区町村の選択 */

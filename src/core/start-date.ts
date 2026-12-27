@@ -1,5 +1,5 @@
-/** 実際のとみおモードの開始日．ページの案内文にも出している公開済みの日付のため，Secret にはしない． */
-export const ANNOUNCED_START_DATE = "2027-02-01";
+/** 結果を固定するモードの開始日．変えるときは，index.html の案内文も直す． */
+export const FIXED_START_DATE = "2027-02-01";
 
 /** 「YYYY-MM-DD」の形で，暦にある日付か． */
 export function isStartDate(value: string): boolean {
