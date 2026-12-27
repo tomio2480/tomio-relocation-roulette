@@ -24,6 +24,7 @@ const allCodes = municipalities.map((item) => item.code);
 const lookup = new Map<string, Municipality>(municipalities.map((item) => [item.code, item]));
 
 const modeField = byId("mode", HTMLFieldSetElement);
+const lead = byId("lead", HTMLElement);
 const headline = byId("stage-heading", HTMLElement);
 const startDateField = byId("start-date-field", HTMLFieldSetElement);
 const startDateInput = byId("start-date", HTMLInputElement);
@@ -174,6 +175,7 @@ function render(): void {
   replayNote.hidden = replay === null;
   leaveReplayButton.disabled = spinning;
   headline.textContent = movingHeadline(startDate());
+  lead.textContent = `${headline.textContent}を，ルーレットで発表します．`;
   startDateField.hidden = replay !== null;
   startDateField.disabled = spinning;
   spinButton.disabled = nothingSelected;
