@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { areasOf } from "./areas";
 
 type Position = "結果" | "1 つ前" | "2 つ前";
 
@@ -86,13 +87,17 @@ test("指定した結果を，決まった文と再生リンクで投稿でき�
   await expect(page.locator("#results dd")).toHaveText(["沖縄県与那国町", "東京都小笠原村"]);
 });
 
-test("選んだ市区町村だけが候補に出て，指定しない所もその中から出る", async ({ page }) => {
-  await page.getByRole("button", { name: "すべて外す" }).click();
+test("移住先で選んだ市区町村だけが移住先の候補に出て，勤務地の候補は変わらない", async ({
+  page,
+}) => {
+  const home = areasOf(page, "移住先");
+  await home.getByRole("button", { name: "すべて外す" }).click();
   await expect(page.locator("#spin")).toBeDisabled();
-  await page.getByRole("button", { name: "北海道の内訳" }).click();
-  await page.getByRole("checkbox", { name: "檜山振興局" }).check();
-  await page.getByRole("button", { name: "四国の内訳" }).click();
-  await page.getByRole("checkbox", { name: "香川県" }).check();
+  await home.getByRole("button", { name: "北海道の内訳" }).click();
+  await home.getByRole("checkbox", { name: "檜山振興局" }).check();
+  await home.getByRole("button", { name: "四国の内訳" }).click();
+  await home.getByRole("checkbox", { name: "香川県" }).check();
+  await expect(page.getByLabel("勤務地の結果の都道府県").locator("option")).toHaveCount(48);
   const prefecture = page.getByLabel("移住先の結果の都道府県");
   await expect(prefecture.locator("option")).toHaveText(["ランダム", "北海道", "香川県"]);
   await prefecture.selectOption("北海道");
@@ -109,23 +114,24 @@ test("選んだ市区町村だけが候補に出て，指定しない所もそ�
   await pick(page, "移住先", "結果", ["北海道", "奥尻町"]);
   await spin(page);
   await expect(page.locator("#results dd").first()).toHaveText("北海道奥尻町");
-  await expect(page.locator("#results dd").last()).toHaveText(
-    /^(香川県.+|北海道(江差町|上ノ国町|厚沢部町|乙部町|奥尻町|今金町|せたな町))$/,
-  );
   for (const name of await shownEnding(page, "is-home")) expect(name).toMatch(/^(北海道|香川県)/);
 });
 
 test("選択から外した街の指定だけがランダムに戻り，残りの指定は変わらない", async ({ page }) => {
   await pick(page, "移住先", "結果", ["香川県", "直島町"]);
-  await pick(page, "勤務地", "結果", ["高知県", "馬路村"]);
-  await page.getByRole("button", { name: "四国の内訳" }).click();
-  await page.getByRole("checkbox", { name: "香川県" }).uncheck();
+  await pick(page, "移住先", "1 つ前", ["高知県", "馬路村"]);
+  await pick(page, "勤務地", "結果", ["香川県", "直島町"]);
+  const home = areasOf(page, "移住先");
+  await home.getByRole("button", { name: "四国の内訳" }).click();
+  await home.getByRole("checkbox", { name: "香川県" }).uncheck();
   await expect(page.getByLabel("移住先の結果の都道府県")).toHaveValue("");
   await expect(page.getByLabel("移住先の結果の市区町村")).toHaveValue("");
-  await expect(page.getByLabel("勤務地の結果の都道府県")).toHaveValue("高知県");
+  await expect(page.getByLabel("移住先の1 つ前の都道府県")).toHaveValue("高知県");
+  await expect(page.getByLabel("勤務地の結果の都道府県")).toHaveValue("香川県");
   await spin(page);
   await expect(page.locator("#results dd").first()).not.toHaveText(/^香川県/);
-  await expect(page.locator("#results dd").last()).toHaveText("高知県馬路村");
+  await expect(page.locator("#results dd").last()).toHaveText("香川県直島町");
+  expect((await shownEnding(page, "is-home"))[1]).toBe("高知県馬路村");
 });
 
 test("日付を選べ，案内文と見出しと読み上げに入る", async ({ page }) => {
