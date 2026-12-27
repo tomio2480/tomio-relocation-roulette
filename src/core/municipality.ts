@@ -44,6 +44,24 @@ export function listMunicipalities(records: readonly PrefectureRecord[]): Munici
   );
 }
 
+/** 選択中の市区町村だけを残す．1 件も残らない括りと都道府県は除く． */
+export function narrowRecords(
+  records: readonly PrefectureRecord[],
+  selected: ReadonlySet<string>,
+): PrefectureRecord[] {
+  return records
+    .map((record) => ({
+      name: record.name,
+      groups: record.groups
+        .map((group) => ({
+          name: group.name,
+          items: group.items.filter(([code]) => selected.has(code)),
+        }))
+        .filter((group) => group.items.length > 0),
+    }))
+    .filter((record) => record.groups.length > 0);
+}
+
 function branch(id: string, label: string, children: readonly AreaNode[]): AreaNode {
   return { id, label, children, codes: children.flatMap((child) => child.codes) };
 }

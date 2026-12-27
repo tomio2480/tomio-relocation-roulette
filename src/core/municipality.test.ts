@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { records } from "../data/records";
-import { buildAreaTree, listMunicipalities } from "./municipality";
+import { buildAreaTree, listMunicipalities, narrowRecords } from "./municipality";
 
 describe("市区町村データ", () => {
   const municipalities = listMunicipalities(records);
@@ -91,5 +91,29 @@ describe("buildAreaTree", () => {
     };
     tree.forEach(visit);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("narrowRecords", () => {
+  it("選択中の市区町村だけを残し，空になった括りと都道府県を除く", () => {
+    const source = [
+      {
+        name: "甲県",
+        groups: [
+          {
+            name: "市",
+            items: [
+              ["1", "あ市"],
+              ["2", "い市"],
+            ],
+          },
+          { name: "う郡", items: [["3", "え町"]] },
+        ],
+      },
+      { name: "乙県", groups: [{ name: "市", items: [["4", "お市"]] }] },
+    ] as const;
+    expect(narrowRecords(source, new Set(["2"]))).toEqual([
+      { name: "甲県", groups: [{ name: "市", items: [["2", "い市"]] }] },
+    ]);
   });
 });

@@ -1,12 +1,12 @@
 import type { Ending, Reel } from "./core/draw";
 import { buildReel, cryptoRandom } from "./core/draw";
 import type { Municipality } from "./core/municipality";
-import { buildAreaTree, listMunicipalities } from "./core/municipality";
+import { buildAreaTree, listMunicipalities, narrowRecords } from "./core/municipality";
 import { postText } from "./core/post";
 import type { ReelPair, Replay } from "./core/replay";
 import { decodeReplay, encodeReplay, hasReplay } from "./core/replay";
 import { setNode } from "./core/selection";
-import { FIXED_START_DATE, formatStartDate, isStartDate, movingHeadline } from "./core/start-date";
+import { formatStartDate, isStartDate, movingHeadline } from "./core/start-date";
 import { officialSites, records } from "./data/records";
 import { AreaTree } from "./ui/area-tree";
 import { byId, create } from "./ui/dom";
@@ -38,8 +38,8 @@ const areaControls = byId("area-controls", HTMLFieldSetElement);
 const areaCount = byId("area-count", HTMLElement);
 const picks = byId("picks", HTMLDetailsElement);
 const pickControls = byId("pick-controls", HTMLFieldSetElement);
-const homePicker = new EndingPicker(HOME, records);
-const workplacePicker = new EndingPicker(WORKPLACE, records);
+const homePicker = new EndingPicker(HOME);
+const workplacePicker = new EndingPicker(WORKPLACE);
 byId("pickers", HTMLElement).replaceChildren(homePicker.element, workplacePicker.element);
 const replayNote = byId("replay-note", HTMLElement);
 const homeUnit = new DrumUnit(HOME, lookup);
@@ -65,7 +65,6 @@ function showsFixed(): boolean {
 /** 開始日．決まっていないときは空文字． */
 function startDate(): string {
   if (replay !== null) return replay.startDate;
-  if (mode === "fixed") return FIXED_START_DATE;
   // 年を打っている途中の「0002 年」なども通知されるため，範囲の外は未入力として扱う．
   return startDateInput.validity.valid && isStartDate(startDateInput.value)
     ? startDateInput.value
@@ -91,6 +90,9 @@ function resultSentence(pair: ReelPair): string {
 function select(next: ReadonlySet<string>): void {
   selected = next;
   tree.update(next);
+  const narrowed = narrowRecords(records, next);
+  homePicker.update(narrowed);
+  workplacePicker.update(narrowed);
   render();
 }
 
@@ -155,7 +157,7 @@ function shareOffer(pair: ReelPair): ShareOffer {
 
 function renderAreas(nothingSelected: boolean): void {
   areaControls.disabled = spinning;
-  areas.hidden = mode === "fixed" || replay !== null;
+  areas.hidden = replay !== null;
   areaCount.textContent = nothingSelected
     ? "1 件以上選ぶと回せます"
     : `${selected.size.toLocaleString("ja-JP")} 件を選択中`;
@@ -163,7 +165,7 @@ function renderAreas(nothingSelected: boolean): void {
 }
 
 function render(): void {
-  const nothingSelected = mode === "random" && replay === null && selected.size === 0;
+  const nothingSelected = replay === null && selected.size === 0;
   renderAreas(nothingSelected);
   picks.hidden = !showsFixed();
   pickControls.disabled = spinning;
@@ -172,7 +174,7 @@ function render(): void {
   replayNote.hidden = replay === null;
   leaveReplayButton.disabled = spinning;
   headline.textContent = movingHeadline(startDate());
-  startDateField.hidden = mode === "fixed" || replay !== null;
+  startDateField.hidden = replay !== null;
   startDateField.disabled = spinning;
   spinButton.disabled = nothingSelected;
   // 回転中は disabled にしない．キーボードのフォーカスが失われるためである．
@@ -193,7 +195,7 @@ function returnToTitle(): void {
 
 function drawPair(): ReelPair {
   const fixed = mode === "fixed";
-  const pool = fixed ? allCodes : [...selected];
+  const pool = [...selected];
   const draw = (ending: Ending): Reel => buildReel(pool, ending, cryptoRandom);
   return {
     home: draw(fixed ? homePicker.ending() : []),
@@ -253,5 +255,5 @@ addEventListener("hashchange", () => {
 });
 
 byId("replay-error", HTMLElement).hidden = replay !== null || !hasReplay(location.hash);
-tree.update(selected);
+select(selected);
 returnToTitle();

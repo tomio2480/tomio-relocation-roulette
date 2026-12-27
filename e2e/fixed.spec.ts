@@ -40,9 +40,6 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("結果，1 つ前，2 つ前に指定した街が，移住先と勤務地で取り違えなく出る", async ({ page }) => {
-  await expect(page.locator("#areas")).toBeHidden();
-  await expect(page.locator("#stage-heading")).toHaveText("2027 年 2 月 1 日からの移住先と勤務地");
-  await expect(page.getByLabel("いつから")).toBeHidden();
   await pick(page, "移住先", "結果", ["沖縄県", "与那国町"]);
   await pick(page, "移住先", "1 つ前", ["青森県", "大間町"]);
   await pick(page, "移住先", "2 つ前", ["長崎県", "対馬市"]);
@@ -89,6 +86,56 @@ test("指定した結果を，決まった文と再生リンクで投稿でき�
   await expect(page.locator("#results dd")).toHaveText(["沖縄県与那国町", "東京都小笠原村"]);
 });
 
+test("選んだ市区町村だけが候補に出て，指定しない所もその中から出る", async ({ page }) => {
+  await page.getByRole("button", { name: "すべて外す" }).click();
+  await expect(page.locator("#spin")).toBeDisabled();
+  await page.getByRole("button", { name: "北海道の内訳" }).click();
+  await page.getByRole("checkbox", { name: "檜山振興局" }).check();
+  await page.getByRole("button", { name: "四国の内訳" }).click();
+  await page.getByRole("checkbox", { name: "香川県" }).check();
+  const prefecture = page.getByLabel("移住先の結果の都道府県");
+  await expect(prefecture.locator("option")).toHaveText(["ランダム", "北海道", "香川県"]);
+  await prefecture.selectOption("北海道");
+  await expect(page.getByLabel("移住先の結果の市区町村").locator("option")).toHaveText([
+    "この中からランダム",
+    "江差町",
+    "上ノ国町",
+    "厚沢部町",
+    "乙部町",
+    "奥尻町",
+    "今金町",
+    "せたな町",
+  ]);
+  await pick(page, "移住先", "結果", ["北海道", "奥尻町"]);
+  await spin(page);
+  await expect(page.locator("#results dd").first()).toHaveText("北海道奥尻町");
+  await expect(page.locator("#results dd").last()).toHaveText(
+    /^(香川県.+|北海道(江差町|上ノ国町|厚沢部町|乙部町|奥尻町|今金町|せたな町))$/,
+  );
+  for (const name of await shownEnding(page, "is-home")) expect(name).toMatch(/^(北海道|香川県)/);
+});
+
+test("選択から外した街の指定だけがランダムに戻り，残りの指定は変わらない", async ({ page }) => {
+  await pick(page, "移住先", "結果", ["香川県", "直島町"]);
+  await pick(page, "勤務地", "結果", ["高知県", "馬路村"]);
+  await page.getByRole("button", { name: "四国の内訳" }).click();
+  await page.getByRole("checkbox", { name: "香川県" }).uncheck();
+  await expect(page.getByLabel("移住先の結果の都道府県")).toHaveValue("");
+  await expect(page.getByLabel("移住先の結果の市区町村")).toHaveValue("");
+  await expect(page.getByLabel("勤務地の結果の都道府県")).toHaveValue("高知県");
+  await spin(page);
+  await expect(page.locator("#results dd").first()).not.toHaveText(/^香川県/);
+  await expect(page.locator("#results dd").last()).toHaveText("高知県馬路村");
+});
+
+test("日付を選べ，見出しと読み上げに入る", async ({ page }) => {
+  await expect(page.getByLabel("いつから")).toHaveValue("2027-02-01");
+  await page.getByLabel("いつから").fill("2028-04-01");
+  await expect(page.locator("#stage-heading")).toHaveText("2028 年 4 月 1 日からの移住先と勤務地");
+  await spin(page);
+  await expect(page.getByRole("status")).toHaveText(/^2028 年 4 月 1 日から，/);
+});
+
 test("何も指定しなくても，ランダムで回せる", async ({ page }) => {
   await spin(page);
   await expect(page.locator("#results").getByRole("link")).toHaveCount(2);
@@ -125,7 +172,7 @@ test("結果の名前から，公式ページを新しいタブで開ける", as
   await expect(page.getByText("名前を押すと，公式ページを")).toBeVisible();
 });
 
-test("ランダムへ切り替えると，結果と指定の欄が消えて選択パネルが出る", async ({ page }) => {
+test("ランダムへ切り替えると，結果と指定の欄が消える", async ({ page }) => {
   await spin(page);
   await page.getByRole("radio", { name: "ランダム" }).check();
   await expect(page.locator("#results dd")).toHaveText(["？", "？"]);
