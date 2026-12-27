@@ -28,6 +28,7 @@ const TITLE_SIZE = SCREEN_WIDTH * 0.09;
 const TITLE_MAX_WIDTH = SCREEN_WIDTH * 0.84;
 const CAPTION_SIZE = 28;
 const CAPTION_MARGIN = 32;
+const CAPTION_GAP = 32;
 
 type Rgb = readonly [red: number, green: number, blue: number];
 
@@ -204,6 +205,10 @@ export class ReelPainter {
     context.fillStyle = TEXT;
     context.textBaseline = "middle";
     this.#setFont(CAPTION_SIZE);
+    const width =
+      context.measureText(caption.left).width + context.measureText(caption.right).width;
+    const space = VIDEO_WIDTH - CAPTION_MARGIN * 2 - CAPTION_GAP;
+    this.#setFont(CAPTION_SIZE * Math.min(1, space / width));
     context.textAlign = "left";
     context.fillText(caption.left, CAPTION_MARGIN, center);
     context.textAlign = "right";

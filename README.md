@@ -1,7 +1,7 @@
 <!-- 本ファイルは利用案内のため「ですます調」で書く．この 1 ルールだけ無効化する． -->
 <!-- textlint-disable ja-technical-writing/no-mix-dearu-desumasu -->
 
-# 🎯 とみおの次の街ルーレット
+# 🎯 どこに住みどこへ出勤するか決めてあげます
 
 とみおの次の移住先と勤務地を，並んだ 2 つのルーレットで発表するページです．
 見た目は，パリ五輪の柔道混合団体で使われた抽選画面を参考にしています．
@@ -93,7 +93,7 @@ Playwright の Chromium は，MP4 に使う H.264 を扱えないためです．
 `npm run complexity` には [cccc](https://github.com/moznion/cccc) が必要です．
 関数ごとの複雑度が `cccc.toml` の上限を超えると失敗します．
 
-要求と要件は [とみおの次の街ルーレット 要求・要件](docs/spec/requirements.md) にあります．
+要求と要件は [どこに住みどこへ出勤するか決めてあげます 要求・要件](docs/spec/requirements.md) にあります．
 
 ## 🗾 市区町村データ
 
