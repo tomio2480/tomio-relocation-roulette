@@ -126,8 +126,8 @@ function resultRow(slot: Slot, reel: Reel | undefined): HTMLElement {
 
 function videoTitle(): string {
   // リンクからは元のモードが分からないため，再生した回には再生であることだけを書く．
-  if (replay !== null) return "とみおの次の街ルーレット（再生）";
-  return mode === "fixed" ? "とみおの次の街ルーレット" : "とみおの次の街ルーレット（ランダム）";
+  if (replay !== null) return `${document.title}（再生）`;
+  return mode === "fixed" ? document.title : `${document.title}（ランダム）`;
 }
 
 function shareOffer(pair: ReelPair): ShareOffer {
