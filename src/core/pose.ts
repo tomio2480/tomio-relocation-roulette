@@ -20,6 +20,16 @@ export function visibleIndexes(position: number): readonly number[] {
   return Array.from({ length: ROW_COUNT }, (_, offset) => first + offset);
 }
 
+/**
+ * 当選行を最後に回す．大きくなったとき，上下の行の下に隠れるためである．
+ * 見えていない当選行は加えない．行の位置は 15 行で 1 周し，遠くの行も画面の中に来るためである．
+ */
+export function paintOrder(position: number, winnerIndex: number): readonly number[] {
+  const indexes = visibleIndexes(position);
+  if (!indexes.includes(winnerIndex)) return indexes;
+  return [...indexes.filter((index) => index !== winnerIndex), winnerIndex];
+}
+
 export function rowPose(rowsAboveCenter: number): RowPose {
   const angle = rowsAboveCenter * ROW_ANGLE_RAD;
   const depth = Math.max(Math.cos(angle), 0);

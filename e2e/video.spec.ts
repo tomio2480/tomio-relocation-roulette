@@ -39,7 +39,7 @@ async function drawOnce(page: Page): Promise<void> {
 test.describe("パソコン", () => {
   test.skip(({ isMobile }) => isMobile);
 
-  test("途中で止めた回も，最初から結果までの MP4 として保存できる", async ({ page }) => {
+  test("途中で止めた回も，最初から結果を 3 秒映すまでの MP4 として保存できる", async ({ page }) => {
     test.setTimeout(VIDEO_TIMEOUT * 1.5);
     await drawOnce(page);
     await expect(page.getByRole("link", { name: "X に再生リンクを投稿" })).toBeVisible();
@@ -62,8 +62,8 @@ test.describe("パソコン", () => {
       });
       return element.duration;
     }, video);
-    expect(seconds).toBeGreaterThan(17);
-    expect(seconds).toBeLessThan(19);
+    expect(seconds).toBeGreaterThan(19.3);
+    expect(seconds).toBeLessThan(19.5);
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations).toEqual([]);
   });

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ROW_COUNT, loserBrightness, rowPose, visibleIndexes, winnerScale } from "./pose";
+import {
+  ROW_COUNT,
+  loserBrightness,
+  paintOrder,
+  rowPose,
+  visibleIndexes,
+  winnerScale,
+} from "./pose";
 
 describe("rowPose", () => {
   it("中央の行は，縮まず透けずに画面の真ん中へ来る", () => {
@@ -19,6 +26,17 @@ describe("visibleIndexes", () => {
   it("いちばん近い行を中心に，続いた番号を返す", () => {
     expect(visibleIndexes(10.4)).toEqual([7, 8, 9, 10, 11, 12, 13]);
     expect(visibleIndexes(10.4)).toHaveLength(ROW_COUNT);
+  });
+});
+
+describe("paintOrder", () => {
+  it("当選行が見えているときは，最後に描く", () => {
+    expect(paintOrder(56.4, 58)).toEqual([53, 54, 55, 56, 57, 59, 58]);
+  });
+
+  it("当選行がドラムの 1 周分先にあるときは，流れる行に重ねない", () => {
+    expect(rowPose(15).topPercent).toBeCloseTo(50);
+    expect(paintOrder(43, 58)).toEqual(visibleIndexes(43));
   });
 });
 
