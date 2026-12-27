@@ -30,21 +30,32 @@ export function pickOne(pool: readonly string[], random: RandomUint32): string {
   return picked;
 }
 
+/**
+ * 止まる間際の指定．結果，1 つ前，2 つ前と，止まる位置から遡る順に候補を並べる．
+ * 候補が 1 件ならその街に決まり，undefined なら全体から選ぶ．
+ */
+export type Ending = readonly (readonly string[] | undefined)[];
+
 /** 候補の全件は流さない．件数によって回る速さが変わってしまうためである． */
-export function buildReel(pool: readonly string[], winner: string, random: RandomUint32): Reel {
-  if (!pool.includes(winner)) {
-    throw new RangeError("当選者が候補に含まれていません");
-  }
-  const pickExcept = (neighbor: string | undefined): string => {
-    if (pool.length === 1) return winner;
-    let picked = pickOne(pool, random);
-    while (picked === neighbor) picked = pickOne(pool, random);
-    return picked;
+export function buildReel(pool: readonly string[], ending: Ending, random: RandomUint32): Reel {
+  const pickBeside = (
+    candidates: readonly string[],
+    neighbors: readonly (string | undefined)[],
+  ): string => {
+    const fresh = candidates.filter((code) => !neighbors.includes(code));
+    // 候補が 1 件のときや，同じ街を続けて指定したときは，重なりを避けられない．
+    return pickOne(fresh.length > 0 ? fresh : candidates, random);
   };
-  // 先頭から順には選ばない．候補が 2 件だと，当選者の手前で重なりを避けられないことがある．
-  const before: string[] = [];
-  for (let i = 0; i < STOP_INDEX; i += 1) before.push(pickExcept(before.at(-1) ?? winner));
+  const decided = (index: number): string | undefined =>
+    ending[index]?.length === 1 ? ending[index][0] : undefined;
+  // 先頭から順には選ばない．候補が 2 件だと，結果の手前で重なりを避けられないことがある．
+  const backward: string[] = [];
+  for (let i = 0; i <= STOP_INDEX; i += 1) {
+    backward.push(pickBeside(ending[i] ?? pool, [backward.at(-1), decided(i + 1)]));
+  }
   const after: string[] = [];
-  for (let i = 0; i < ROWS_BEYOND_WINNER; i += 1) after.push(pickExcept(after.at(-1) ?? winner));
-  return { codes: [...before.reverse(), winner, ...after], stopIndex: STOP_INDEX };
+  for (let i = 0; i < ROWS_BEYOND_WINNER; i += 1) {
+    after.push(pickBeside(pool, [after.at(-1) ?? backward[0]]));
+  }
+  return { codes: [...backward.reverse(), ...after], stopIndex: STOP_INDEX };
 }

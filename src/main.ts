@@ -1,8 +1,8 @@
-import { decodeAnnouncement } from "./core/announcement";
-import type { Reel } from "./core/draw";
-import { buildReel, cryptoRandom, pickOne } from "./core/draw";
+import type { Ending, Reel } from "./core/draw";
+import { buildReel, cryptoRandom } from "./core/draw";
 import type { Municipality } from "./core/municipality";
 import { buildAreaTree, listMunicipalities } from "./core/municipality";
+import { postText } from "./core/post";
 import type { ReelPair, Replay } from "./core/replay";
 import { decodeReplay, encodeReplay, hasReplay } from "./core/replay";
 import { setNode } from "./core/selection";
@@ -16,6 +16,7 @@ import { officialSites, records } from "./data/records";
 import { AreaTree } from "./ui/area-tree";
 import { byId, create } from "./ui/dom";
 import { DrumUnit } from "./ui/drum-unit";
+import { EndingPicker } from "./ui/ending-picker";
 import type { ShareOffer } from "./ui/share-panel";
 import { SharePanel } from "./ui/share-panel";
 import type { Slot } from "./ui/slots";
@@ -26,7 +27,6 @@ type Mode = "actual" | "random";
 const municipalities = listMunicipalities(records);
 const allCodes = municipalities.map((item) => item.code);
 const lookup = new Map<string, Municipality>(municipalities.map((item) => [item.code, item]));
-const announcement = decodeAnnouncement(__ANNOUNCEMENT__);
 
 const modeField = byId("mode", HTMLFieldSetElement);
 const headline = byId("stage-heading", HTMLElement);
@@ -41,6 +41,11 @@ const status = byId("status", HTMLElement);
 const areas = byId("areas", HTMLElement);
 const areaControls = byId("area-controls", HTMLFieldSetElement);
 const areaCount = byId("area-count", HTMLElement);
+const picks = byId("picks", HTMLDetailsElement);
+const pickControls = byId("pick-controls", HTMLFieldSetElement);
+const homePicker = new EndingPicker(HOME, records);
+const workplacePicker = new EndingPicker(WORKPLACE, records);
+byId("pickers", HTMLElement).replaceChildren(homePicker.element, workplacePicker.element);
 const replayNote = byId("replay-note", HTMLElement);
 const homeUnit = new DrumUnit(HOME, lookup);
 const workplaceUnit = new DrumUnit(WORKPLACE, lookup);
@@ -121,8 +126,13 @@ function resultRow(slot: Slot, reel: Reel | undefined): HTMLElement {
   return row;
 }
 
+function videoTitle(): string {
+  // リンクからは元のモードが分からないため，再生した回には再生であることだけを書く．
+  if (replay !== null) return "とみおの次の街ルーレット（再生）";
+  return mode === "actual" ? "とみおの次の街ルーレット" : "とみおの次の街ルーレット（ランダム）";
+}
+
 function shareOffer(pair: ReelPair): ShareOffer {
-  const actual = showsActual();
   const codes = [pair.home, pair.workplace].map(winnerOf).join("-");
   return {
     scene: {
@@ -132,18 +142,19 @@ function shareOffer(pair: ReelPair): ShareOffer {
         { slot: WORKPLACE, reel: pair.workplace },
       ],
       caption: {
-        left: actual ? "とみおの次の街ルーレット" : "とみおの次の街ルーレット（ランダム）",
+        left: videoTitle(),
         right: (location.host + location.pathname).replace(/\/$/, ""),
       },
     },
     fileName: `next-town-roulette-${codes}.mp4`,
-    post: actual
-      ? null
-      : {
-          text: `とみおの次の街ルーレット（ランダムモード）の結果: ${resultSentence(pair)}`,
-          url:
-            location.origin + location.pathname + encodeReplay({ ...pair, startDate: startDate() }),
-        },
+    post: {
+      text: postText(
+        startDate(),
+        fullName(winnerOf(pair.home)),
+        fullName(winnerOf(pair.workplace)),
+      ),
+      url: location.origin + location.pathname + encodeReplay({ ...pair, startDate: startDate() }),
+    },
   };
 }
 
@@ -159,6 +170,8 @@ function renderAreas(nothingSelected: boolean): void {
 function render(): void {
   const nothingSelected = mode === "random" && replay === null && selected.size === 0;
   renderAreas(nothingSelected);
+  picks.hidden = !showsActual();
+  pickControls.disabled = spinning;
   modeField.disabled = spinning;
   modeField.hidden = replay !== null;
   replayNote.hidden = replay === null;
@@ -183,20 +196,22 @@ function returnToTitle(): void {
   render();
 }
 
-function drawReel(fixedWinner: string | undefined): Reel {
-  const pool = mode === "actual" ? allCodes : [...selected];
-  return buildReel(pool, fixedWinner ?? pickOne(pool, cryptoRandom), cryptoRandom);
-}
-
 function drawPair(): ReelPair {
-  const answer = mode === "actual" ? announcement : null;
-  return { home: drawReel(answer?.home), workplace: drawReel(answer?.workplace) };
+  const actual = mode === "actual";
+  const pool = actual ? allCodes : [...selected];
+  const draw = (ending: Ending): Reel => buildReel(pool, ending, cryptoRandom);
+  return {
+    home: draw(actual ? homePicker.ending() : []),
+    workplace: draw(actual ? workplacePicker.ending() : []),
+  };
 }
 
 async function spin(): Promise<void> {
   returnToTitle();
   const pair = replay ?? drawPair();
   spinning = true;
+  // 開いたままにしない．見ている人に，回す前から答えが見えるためである．
+  picks.open = false;
   render();
   await Promise.all([homeUnit.spin(pair.home), workplaceUnit.spin(pair.workplace)]);
   spinning = false;
@@ -243,14 +258,5 @@ addEventListener("hashchange", () => {
 });
 
 byId("replay-error", HTMLElement).hidden = replay !== null || !hasReplay(location.hash);
-if (announcement !== null) {
-  const actualRadio = modeField.querySelector<HTMLInputElement>('input[value="actual"]');
-  if (actualRadio !== null) {
-    actualRadio.disabled = false;
-    actualRadio.checked = true;
-    mode = "actual";
-  }
-  byId("actual-note", HTMLElement).textContent = "2/1 からの移住先と勤務地を発表します";
-}
 tree.update(selected);
 returnToTitle();

@@ -1,8 +1,5 @@
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { KEY_LENGTH, encodeAnnouncement, resolveAnnouncement } from "./src/core/announcement";
-import { listMunicipalities } from "./src/core/municipality";
-import { records } from "./src/data/records";
 
 // GitHub Pages のプロジェクトサイトはリポジトリ名のパスで配信される．
 const PAGES_BASE = "/tomio-relocation-roulette/";
@@ -39,22 +36,9 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
-function embeddedAnnouncement(): string {
-  const home = process.env["NEXT_HOME"];
-  const workplace = process.env["NEXT_WORKPLACE"];
-  const value = resolveAnnouncement(home, workplace, listMunicipalities(records));
-  if (value === null && (home?.trim() || workplace?.trim())) {
-    console.warn("NEXT_HOME と NEXT_WORKPLACE の片方が空のため，発表モードは選択不可になります");
-  }
-  return encodeAnnouncement(value, crypto.getRandomValues(new Uint8Array(KEY_LENGTH)));
-}
-
 export default defineConfig({
   base: PAGES_BASE,
   plugins: [contentSecurityPolicy()],
-  define: {
-    __ANNOUNCEMENT__: JSON.stringify(embeddedAnnouncement()),
-  },
   build: {
     target: "es2022",
     // 先読みするチャンクがない．ポリフィルは connect-src 'none' とも食い違う．

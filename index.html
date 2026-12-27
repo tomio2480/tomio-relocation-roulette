@@ -22,7 +22,7 @@
       <section id="replay-note" class="replay-note" aria-labelledby="replay-heading" hidden>
         <h2 id="replay-heading">共有された回の再生</h2>
         <p>
-          ランダムモードで出た結果です．実際の移住先や勤務地の発表ではありません．リンクは書き換えられるため，本当に出た結果とは限りません．
+          リンクに入っている回を再生します．リンクは書き換えられるため，本当に出た結果や，実際の移住先と勤務地とは限りません．
         </p>
         <button id="leave-replay" type="button">再生をやめて自分で回す</button>
       </section>
@@ -32,10 +32,12 @@
       <fieldset id="mode" class="mode">
         <legend>モード</legend>
         <label>
-          <input type="radio" name="mode" value="actual" disabled />
+          <input type="radio" name="mode" value="actual" />
           <span>
             <strong>実際のとみお</strong>
-            <span id="actual-note" class="note">まだ発表前のため選べません</span>
+            <span class="note"
+              >2027 年 2 月 1 日からの移住先と勤務地です．出る結果を指定できます</span
+            >
           </span>
         </label>
         <label>
@@ -85,6 +87,18 @@
         </section>
         <p id="status" class="visually-hidden" role="status"></p>
       </section>
+
+      <details id="picks" class="picks" open hidden>
+        <summary>結果を指定する</summary>
+        <p class="note">
+          空のところはランダムになります．「1 つ前」と「2
+          つ前」は，結果の直前に流れる名前です．回すとこの欄は閉じます．
+        </p>
+        <fieldset id="pick-controls">
+          <legend class="visually-hidden">結果の指定</legend>
+          <div id="pickers" class="pickers"></div>
+        </fieldset>
+      </details>
 
       <section id="areas" class="areas" aria-labelledby="areas-heading">
         <h2 id="areas-heading">出す市区町村を選ぶ</h2>

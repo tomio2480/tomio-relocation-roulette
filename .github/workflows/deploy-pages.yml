@@ -1,7 +1,6 @@
 name: Deploy to GitHub Pages
 
 # ルーレットを GitHub Pages へ公開する．
-# Secret を変えただけでは動かないため，発表するときは手動で実行する．
 # 事前にリポジトリ設定で Pages の公開元を GitHub Actions にしておく．
 
 on:
@@ -41,12 +40,7 @@ jobs:
 
       - run: npm ci
 
-      # どちらかが空なら，発表モードを選べないページになる．
-      # 値は配信ファイルに入るため，公開してよい時期になってから登録する．
       - name: Build
-        env:
-          NEXT_HOME: ${{ secrets.NEXT_HOME }}
-          NEXT_WORKPLACE: ${{ secrets.NEXT_WORKPLACE }}
         run: npm run build
 
       - name: Upload Pages artifact

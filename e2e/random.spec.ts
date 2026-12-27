@@ -5,9 +5,8 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("Secret が空なら，実際のとみおモードを選べない", async ({ page }) => {
-  await expect(page.getByRole("radio", { name: "実際のとみお" })).toBeDisabled();
-  await expect(page.getByText("まだ発表前のため選べません")).toBeVisible();
+test("開いた直後はランダムモードで，全国が選択中になっている", async ({ page }) => {
+  await expect(page.locator("#picks")).toBeHidden();
   await expect(page.getByRole("radio", { name: "ランダム" })).toBeChecked();
   await expect(page.getByText("1,747 件を選択中")).toBeVisible();
 });

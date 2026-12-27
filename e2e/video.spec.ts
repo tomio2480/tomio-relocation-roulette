@@ -8,6 +8,7 @@ const VIDEO_TIMEOUT = 60_000;
 declare global {
   // 共有画面は OS のもので操作できないため，渡されたファイルをここへ控える．
   var sharedFiles: { name: string; type: string; size: number }[];
+  var sharedText: string;
   var refusals: number;
 }
 
@@ -16,12 +17,13 @@ async function stubShare(page: Page, refusals: number): Promise<void> {
     globalThis.sharedFiles = [];
     globalThis.refusals = count;
     navigator.canShare = () => true;
-    navigator.share = ({ files = [] } = {}) => {
+    navigator.share = ({ files = [], text = "" } = {}) => {
       if (globalThis.refusals > 0) {
         globalThis.refusals -= 1;
         return Promise.reject(new DOMException("", "NotAllowedError"));
       }
       globalThis.sharedFiles = files.map(({ name, type, size }) => ({ name, type, size }));
+      globalThis.sharedText = text;
       return Promise.resolve();
     };
   }, refusals);
@@ -90,11 +92,12 @@ test.describe("パソコン", () => {
 test.describe("スマートフォン", () => {
   test.skip(({ isMobile }) => !isMobile);
 
-  test("動画のファイルを共有画面へ渡す", async ({ page }) => {
+  test("動画のファイルと投稿文を共有画面へ渡す", async ({ page }) => {
     test.setTimeout(VIDEO_TIMEOUT * 1.5);
     await stubShare(page, 0);
     await drawOnce(page);
-    await expect(page.locator("#share-video")).toBeVisible();
+    // 動画を作れるかの判定は，端末の負荷が高いと数秒かかる．
+    await expect(page.locator("#share-video")).toBeVisible({ timeout: VIDEO_TIMEOUT });
     await expect(page.locator("#post-link")).toBeHidden();
     await expect(page.locator("#save-video")).toBeHidden();
     await page.locator("#share-video").click();
@@ -104,6 +107,9 @@ test.describe("スマートフォン", () => {
     const [file] = await page.evaluate(() => globalThis.sharedFiles);
     expect(file?.type).toBe("video/mp4");
     expect(file?.size).toBeGreaterThan(100_000);
+    expect(await page.evaluate(() => globalThis.sharedText)).toMatch(
+      /^2027-02-01 以降のわたしの居住地は.+ #居住地勤務地ルーレット http.+#replay=\w+$/,
+    );
   });
 
   test("作成に時間がかかって共有画面を開けないときは，もう一度押すとすぐ開く", async ({ page }) => {
