@@ -108,7 +108,7 @@ test.describe("スマートフォン", () => {
     expect(file?.type).toBe("video/mp4");
     expect(file?.size).toBeGreaterThan(100_000);
     expect(await page.evaluate(() => globalThis.sharedText)).toMatch(
-      /^2027-02-01 以降のわたしの居住地は.+ #居住地勤務地ルーレット http.+#replay=\w+$/,
+      /^2027-02-01 以降のわたしの居住地は.+ #どこに住みどこへ出勤するか決めてあげます http.+#replay=\w+$/,
     );
   });
 

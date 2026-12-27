@@ -78,7 +78,7 @@ test("指定した結果を，決まった文と再生リンクで投稿でき�
   await spin(page);
   const post = new URL((await page.locator("#post-link").getAttribute("href")) ?? "").searchParams;
   expect(post.get("text")).toBe(
-    "2027-02-01 以降のわたしの居住地は沖縄県与那国町！勤務地は東京都小笠原村になりました！がんばって通うぞ～✌😇✌ #居住地勤務地ルーレット",
+    "2027-02-01 以降のわたしの居住地は沖縄県与那国町！勤務地は東京都小笠原村になりました！がんばって通うぞ～✌😇✌ #どこに住みどこへ出勤するか決めてあげます",
   );
   await page.goto(post.get("url") ?? "");
   await expect(page.locator("#picks")).toBeHidden();

@@ -37,7 +37,7 @@ test.describe("再生リンク", () => {
     const url = new URL((await link.getAttribute("href")) ?? "");
     expect(url.origin + url.pathname).toBe("https://x.com/intent/post");
     expect(url.searchParams.get("text")).toBe(
-      `2027-02-01 以降のわたしの居住地は${home ?? ""}！勤務地は${workplace ?? ""}になりました！がんばって通うぞ～✌😇✌ #居住地勤務地ルーレット`,
+      `2027-02-01 以降のわたしの居住地は${home ?? ""}！勤務地は${workplace ?? ""}になりました！がんばって通うぞ～✌😇✌ #どこに住みどこへ出勤するか決めてあげます`,
     );
     expect(url.searchParams.get("url")).toContain("#replay=20270201");
     await expect(link).toHaveAttribute("target", "_blank");
