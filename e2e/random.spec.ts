@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { areasOf } from "./areas";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
@@ -8,16 +9,18 @@ test.beforeEach(async ({ page }) => {
 test("開いた直後はランダムモードで，全国が選択中になっている", async ({ page }) => {
   await expect(page.locator("#picks")).toBeHidden();
   await expect(page.getByRole("radio", { name: "ランダム" })).toBeChecked();
-  await expect(page.getByText("1,747 件を選択中")).toBeVisible();
+  await expect(page.getByText("1,747 件を選択中")).toHaveCount(2);
 });
 
 test("振興局だけに絞ると，その中の市町村が出る", async ({ page }) => {
-  await page.getByRole("button", { name: "すべて外す" }).click();
+  const home = areasOf(page, "移住先");
+  await home.getByRole("button", { name: "すべて外す" }).click();
   await expect(page.getByRole("button", { name: "ルーレットを回す" })).toBeDisabled();
-  await page.getByRole("button", { name: "北海道の内訳" }).click();
-  await page.getByRole("checkbox", { name: "檜山振興局" }).check();
-  await expect(page.getByText("7 件を選択中")).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: "北海道" })).toHaveJSProperty(
+  await home.getByRole("button", { name: "北海道の内訳" }).click();
+  await home.getByRole("checkbox", { name: "檜山振興局" }).check();
+  await areasOf(page, "勤務地").getByRole("button", { name: "移住先と同じにする" }).click();
+  await expect(page.getByText("7 件を選択中")).toHaveCount(2);
+  await expect(home.getByRole("checkbox", { name: "北海道" })).toHaveJSProperty(
     "indeterminate",
     true,
   );
@@ -31,10 +34,12 @@ test("振興局だけに絞ると，その中の市町村が出る", async ({ pa
 });
 
 test("北方四島だけに絞ると，6 村のどれかが出る", async ({ page }) => {
-  await page.getByRole("button", { name: "すべて外す" }).click();
-  await page.getByRole("button", { name: "北海道の内訳" }).click();
-  await page.getByRole("checkbox", { name: "北方四島" }).check();
-  await expect(page.getByText("6 件を選択中")).toBeVisible();
+  const workplace = areasOf(page, "勤務地");
+  await workplace.getByRole("button", { name: "すべて外す" }).click();
+  await workplace.getByRole("button", { name: "北海道の内訳" }).click();
+  await workplace.getByRole("checkbox", { name: "北方四島" }).check();
+  await areasOf(page, "移住先").getByRole("button", { name: "勤務地と同じにする" }).click();
+  await expect(page.getByText("6 件を選択中")).toHaveCount(2);
   await page.locator("#spin").click();
   await page.getByRole("button", { name: "すぐに止める" }).click();
   await expect(page.getByRole("status")).toHaveText(
@@ -51,18 +56,43 @@ test("北方四島だけに絞ると，6 村のどれかが出る", async ({ pag
 });
 
 test("都道府県を丸ごと外し，市区町村 1 件だけを戻せる", async ({ page }) => {
-  await page.getByRole("button", { name: "関東の内訳" }).click();
-  await page.getByRole("checkbox", { name: "東京都" }).uncheck();
-  await expect(page.getByText("1,685 件を選択中")).toBeVisible();
-  await page.getByRole("button", { name: "東京都の内訳" }).click();
-  await page.getByRole("button", { name: "特別区の内訳" }).click();
-  await page.getByRole("checkbox", { name: "千代田区" }).check();
-  await expect(page.getByText("1,686 件を選択中")).toBeVisible();
+  const home = areasOf(page, "移住先");
+  await home.getByRole("button", { name: "関東の内訳" }).click();
+  await home.getByRole("checkbox", { name: "東京都" }).uncheck();
+  await expect(home.getByText("1,685 件を選択中")).toBeVisible();
+  await home.getByRole("button", { name: "東京都の内訳" }).click();
+  await home.getByRole("button", { name: "特別区の内訳" }).click();
+  await home.getByRole("checkbox", { name: "千代田区" }).check();
+  await expect(home.getByText("1,686 件を選択中")).toBeVisible();
+});
+
+test("移住先と勤務地で別々に選ぶと，それぞれの中から流れて出る", async ({ page }) => {
+  const slots = [
+    { areas: areasOf(page, "移住先"), kind: "is-home", prefecture: "香川県" },
+    { areas: areasOf(page, "勤務地"), kind: "is-workplace", prefecture: "高知県" },
+  ];
+  for (const { areas, prefecture } of slots) {
+    await areas.getByRole("button", { name: "すべて外す" }).click();
+    // 片方だけ選んだ状態でも回せない．
+    await expect(page.locator("#spin")).toBeDisabled();
+    await areas.getByRole("button", { name: "四国の内訳" }).click();
+    await areas.getByRole("checkbox", { name: prefecture }).check();
+  }
+  for (let i = 0; i < 3; i += 1) {
+    await page.locator("#spin").click();
+    await page.getByRole("button", { name: "すぐに止める" }).click();
+    for (const { kind, prefecture } of slots) {
+      await expect(page.locator(`.result.${kind} dd`)).toHaveText(new RegExp(`^${prefecture}`));
+      const shown = await page.locator(`.unit.${kind} .drum-prefecture`).allTextContents();
+      expect(new Set(shown)).toEqual(new Set([prefecture]));
+    }
+  }
 });
 
 test("止まった行が画面の中央に来て，結果と一致する", async ({ page }) => {
   await page.locator("#spin").click();
-  await expect(page.getByRole("checkbox", { name: "北海道" })).toBeDisabled();
+  await expect(areasOf(page, "移住先").getByRole("checkbox", { name: "北海道" })).toBeDisabled();
+  await expect(areasOf(page, "勤務地").getByRole("checkbox", { name: "北海道" })).toBeDisabled();
   await page.getByRole("button", { name: "すぐに止める" }).click();
   for (const kind of ["is-home", "is-workplace"]) {
     const winner = page.locator(`.unit.${kind} .drum-row.is-winner`);
@@ -113,11 +143,12 @@ test("動きを減らす設定では，回さずに結果を出す", async ({ pa
 });
 
 test("最も長い名前が大きくなっても，画面からはみ出さない", async ({ page }) => {
-  await page.getByRole("button", { name: "すべて外す" }).click();
-  await page.getByRole("button", { name: "九州・沖縄の内訳" }).click();
-  await page.getByRole("button", { name: "鹿児島県の内訳" }).click();
-  await page.getByRole("button", { name: "市部の内訳" }).click();
-  await page.getByRole("checkbox", { name: "いちき串木野市" }).check();
+  const home = areasOf(page, "移住先");
+  await home.getByRole("button", { name: "すべて外す" }).click();
+  await home.getByRole("button", { name: "九州・沖縄の内訳" }).click();
+  await home.getByRole("button", { name: "鹿児島県の内訳" }).click();
+  await home.getByRole("button", { name: "市部の内訳" }).click();
+  await home.getByRole("checkbox", { name: "いちき串木野市" }).check();
   await page.locator("#spin").click();
   await page.getByRole("button", { name: "すぐに止める" }).click();
   const unit = page.locator(".unit.is-home");
@@ -133,9 +164,10 @@ test("最も長い名前が大きくなっても，画面からはみ出さな�
 });
 
 test("止まった名前は，まわりの名前より大きくなる", async ({ page }) => {
-  await page.getByRole("button", { name: "すべて外す" }).click();
-  await page.getByRole("button", { name: "北海道の内訳" }).click();
-  await page.getByRole("checkbox", { name: "檜山振興局" }).check();
+  const workplace = areasOf(page, "勤務地");
+  await workplace.getByRole("button", { name: "すべて外す" }).click();
+  await workplace.getByRole("button", { name: "北海道の内訳" }).click();
+  await workplace.getByRole("checkbox", { name: "檜山振興局" }).check();
   await page.locator("#spin").click();
   const winner = page.locator(".unit.is-workplace .drum-row.is-winner");
   await page.getByRole("button", { name: "すぐに止める" }).click();
@@ -179,8 +211,10 @@ test("開始日を入れると見出しに出て，空にすると日付なし�
 });
 
 test("axe-core の指摘がなく，横スクロールも出ない", async ({ page }) => {
-  await page.getByRole("button", { name: "関東の内訳" }).click();
-  await page.getByRole("button", { name: "東京都の内訳" }).click();
+  for (const slot of ["移住先", "勤務地"] as const) {
+    await areasOf(page, slot).getByRole("button", { name: "関東の内訳" }).click();
+    await areasOf(page, slot).getByRole("button", { name: "東京都の内訳" }).click();
+  }
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
   const overflows = await page.evaluate(

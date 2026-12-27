@@ -110,7 +110,7 @@
       <details id="picks" class="picks" open hidden>
         <summary>結果を指定する</summary>
         <p class="note">
-          下で選んだ市区町村の中から指定できます．選択から外すと，その指定はランダムに戻ります．空のところもランダムです．「1
+          下でそれぞれに選んだ市区町村の中から指定できます．選択から外すと，その指定はランダムに戻ります．空のところもランダムです．「1
           つ前」と「2 つ前」は，結果の直前に流れる名前です．回すとこの欄は閉じます．
         </p>
         <fieldset id="pick-controls">
@@ -121,15 +121,7 @@
 
       <section id="areas" class="areas" aria-labelledby="areas-heading">
         <h2 id="areas-heading">出す市区町村を選ぶ</h2>
-        <p id="area-count" class="area-count"></p>
-        <fieldset id="area-controls">
-          <legend class="visually-hidden">市区町村の選択</legend>
-          <div class="area-actions">
-            <button id="select-all" type="button">すべて選ぶ</button>
-            <button id="select-none" type="button">すべて外す</button>
-          </div>
-          <div id="area-tree"></div>
-        </fieldset>
+        <div id="area-panels" class="area-panels"></div>
       </section>
     </main>
     <footer>

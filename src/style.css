@@ -425,7 +425,8 @@ h3 {
   margin-block: 0.75rem;
 }
 
-.pick legend {
+.pick legend,
+.area-panel legend {
   display: flex;
   gap: 0.5rem;
   align-items: center;
@@ -464,6 +465,15 @@ select:disabled {
   padding: 1rem;
   border-radius: 0.5rem;
   background: var(--panel);
+}
+
+/* 並べて比べられるようにし，幅が足りない端末では縦に積む */
+.area-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+  margin-block-start: 0.5rem;
 }
 
 .area-count {
