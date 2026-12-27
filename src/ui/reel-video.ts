@@ -7,7 +7,7 @@ import { FRAME_RATE, VIDEO_TYPE } from "./video-support";
 
 const BITRATE = 4_000_000;
 /** 大きくなってすぐには終えない．結果を読む間を置くためである． */
-const ENDING_SECONDS = 1.5;
+const ENDING_SECONDS = 3;
 const FRAME_COUNT = Math.ceil((TOTAL_MS / 1000 + ENDING_SECONDS) * FRAME_RATE);
 
 export interface VideoRequest {

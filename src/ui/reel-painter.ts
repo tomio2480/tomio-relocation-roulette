@@ -1,7 +1,7 @@
 import type { Reel } from "../core/draw";
 import { namesOpacity, reelPosition, titleOpacity, winnerGrowth } from "../core/motion";
 import type { Municipality } from "../core/municipality";
-import { loserBrightness, rowPose, visibleIndexes, winnerScale } from "../core/pose";
+import { loserBrightness, paintOrder, rowPose, winnerScale } from "../core/pose";
 import type { Slot } from "./slots";
 import { SECOND_TITLE_LINE } from "./slots";
 
@@ -122,9 +122,7 @@ export class ReelPainter {
     this.#paintTitle([slot.title, SECOND_TITLE_LINE], titleOpacity(elapsedMs));
     const position = reelPosition(elapsedMs);
     const growth = winnerGrowth(elapsedMs);
-    // 当選行は最後に描く．大きくなったとき，上下の行の下に隠れるためである．
-    const indexes = visibleIndexes(position).filter((index) => index !== reel.stopIndex);
-    for (const index of [...indexes, reel.stopIndex]) {
+    for (const index of paintOrder(position, reel.stopIndex)) {
       this.#paintRow(reel, index, index - position, growth, namesOpacity(elapsedMs));
     }
   }
