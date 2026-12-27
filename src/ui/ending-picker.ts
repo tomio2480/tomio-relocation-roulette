@@ -13,25 +13,27 @@ function option(value: string, label: string): HTMLOptionElement {
   return item;
 }
 
+/** 選んであったものは，新しい候補にもあれば残す．なければ空（ランダム）へ戻す． */
+function replaceOptions(select: HTMLSelectElement, options: readonly HTMLElement[]): void {
+  const previous = select.value;
+  select.replaceChildren(...options);
+  select.value = previous;
+  if (select.selectedIndex < 0) select.value = "";
+}
+
 /** 1,747 件を 1 つのプルダウンには並べない．スマートフォンで探しきれないためである． */
 class PlacePicker {
   readonly element = create("div", "pick-row");
-  readonly #records: readonly PrefectureRecord[];
+  #records: readonly PrefectureRecord[] = [];
   readonly #prefecture = create("select");
   readonly #municipality = create("select");
 
-  constructor(name: string, position: string, records: readonly PrefectureRecord[]) {
-    this.#records = records;
+  constructor(name: string, position: string) {
     this.#prefecture.ariaLabel = `${name}の${position}の都道府県`;
     this.#municipality.ariaLabel = `${name}の${position}の市区町村`;
-    this.#prefecture.append(
-      option("", "ランダム"),
-      ...records.map((record) => option(record.name, record.name)),
-    );
     this.#prefecture.addEventListener("change", () => {
       this.#listMunicipalities();
     });
-    this.#listMunicipalities();
     this.element.append(
       create("span", "pick-position", position),
       this.#prefecture,
@@ -39,7 +41,16 @@ class PlacePicker {
     );
   }
 
-  /** 出してよい市区町村．指定がなければ undefined とし，全国から選ばせる． */
+  update(records: readonly PrefectureRecord[]): void {
+    this.#records = records;
+    replaceOptions(this.#prefecture, [
+      option("", "ランダム"),
+      ...records.map((record) => option(record.name, record.name)),
+    ]);
+    this.#listMunicipalities();
+  }
+
+  /** 出してよい市区町村．指定がなければ undefined とし，選択中の全体から選ばせる． */
   candidates(): readonly string[] | undefined {
     if (this.#municipality.value !== "") return [this.#municipality.value];
     return this.#record()?.groups.flatMap((group) => group.items.map(([code]) => code));
@@ -58,10 +69,10 @@ class PlacePicker {
       element.append(...group.items.map(([code, name]) => option(code, name)));
       return element;
     });
-    this.#municipality.replaceChildren(
+    replaceOptions(this.#municipality, [
       option("", record === undefined ? "ランダム" : "この中からランダム"),
       ...groups,
-    );
+    ]);
   }
 }
 
@@ -70,12 +81,17 @@ export class EndingPicker {
   readonly element: HTMLElement;
   readonly #places: readonly PlacePicker[];
 
-  constructor(slot: Slot, records: readonly PrefectureRecord[]) {
-    this.#places = POSITIONS.map((position) => new PlacePicker(slot.label, position, records));
+  constructor(slot: Slot) {
+    this.#places = POSITIONS.map((position) => new PlacePicker(slot.label, position));
     const legend = create("legend");
     legend.append(slotIcon(slot), slot.label);
     this.element = create("fieldset", `pick ${slot.className}`);
     this.element.append(legend, ...this.#places.map((place) => place.element));
+  }
+
+  /** 指定できる市区町村を入れ替える． */
+  update(records: readonly PrefectureRecord[]): void {
+    for (const place of this.#places) place.update(records);
   }
 
   ending(): Ending {
